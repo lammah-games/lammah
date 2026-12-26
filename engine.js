@@ -24,9 +24,9 @@ function Engine(io,saved){
  const players=()=>R.ps.filter(p=>!p.scr);
  const team=id=>P(id)?.t??0;
  const give=(id,x)=>{const p=P(id);if(!p)return;p.s+=x;s.d[id]=(s.d[id]||0)+x;if(R.teams)R.ts[p.t]+=x};
- const enter=(p,sec)=>{R.k++;s.p=p;s.end=sec?now()+sec*1000:0;arm()};
+ const enter=(p,sec)=>{R.k++;s.p=p;s.end=sec?now()+sec*1000*(io.slow||1):0;arm()};
  const arm=()=>{clearTimeout(timer);if(R.te&&(!s||s.p==='res')){timer=setTimeout(()=>{late();push()},Math.max(0,R.te-now())+300);return}if(!s)return;const t=s.p==='run'&&s.boom?s.boom:s.end;if(t)timer=setTimeout(()=>{game().time?.();push()},Math.max(0,t-now())+(s.boom?0:s.g==='kharban'?2500:700))};
- const finish=(...b)=>{s.res=b;delete s.boom;R.ag={};R.te=now()+25000;enter('res',0)};
+ const finish=(...b)=>{s.res=b;delete s.boom;R.ag={};R.te=now()+25000*(io.slow||1);enter('res',0)};
  const draw=(key,l)=>{let u=(R.used[key]||[]).filter(i=>i<l.length);if(u.length>=l.length)u=l.length>1?u.slice(-1):[];const left=l.map((_,i)=>i).filter(i=>!u.includes(i)),i=left[rnd(left.length)];R.used[key]=[...u,i];return l[i]};
  const mine=id=>parseMine(gameOf(id),Object.values(R.cus[id]||{}).join('\n'));
  const pull=()=>{const id=s.g,m=mine(id),src=m.length?'both':'site',own=src==='mine'||(src==='both'&&Math.random()<Math.max(.35,m.length/(m.length+L[id].length)));return own?draw(id+'*',m):draw(id,L[id])};
@@ -241,7 +241,7 @@ function Engine(io,saved){
  // ———— القرارات للكل بالتساوي
  const live=()=>players().filter(p=>p.on),most=n=>Math.floor(n/2)+1;
  const tally=m=>{const c={};for(const i in m)if(on(i))c[m[i]]=(c[m[i]]||0)+1;return Object.entries(c).sort((a,b)=>b[1]-a[1])};
- const wait=sec=>{R.te=sec?now()+sec*1000:0;arm()};
+ const wait=sec=>{R.te=sec?now()+sec*1000*(io.slow||1):0;arm()};
  const lobby=()=>{s=R.st=null;R.g=null;R.k++;R.v={};R.sk={};R.ag={};if(R.auto){R.teams=R.auto=false}wait(0)};
  const pickGame=id=>{s=R.st=null;R.g=id;R.k++;R.rd={};R.sk={};wait(25)};
  const begin=()=>{const id=R.g,ps=live().map(p=>p.id);if(!id||ps.length<minOf(id)){lobby();return false}R.te=0;R.sk={};s=R.st={g:id,ps,d:{}};GAMES[id].start();return true};
