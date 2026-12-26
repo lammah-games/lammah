@@ -86,7 +86,7 @@ function Engine(io,saved){
   feud:{ // فريقين ولوحة إجابات. مواجهة، ثم فريق يلعب لين ٣ أخطاء، ثم الثاني يسرق
    mem(t){return s.ps.filter(i=>team(i)===t&&on(i))},
    start(){
-    let ts=[...new Set(s.ps.map(team))].filter(t=>t<2);if(ts.length<2){mix(s.ps).forEach((i,k)=>P(i).t=k%2);ts=[0,1]}
+    let ts=[...new Set(s.ps.map(team))].filter(t=>t<2);if(ts.length<2||ts.some(t=>!this.mem(t).length)){[...mix(s.ps.filter(on)),...s.ps.filter(i=>!on(i))].forEach((i,k)=>P(i).t=k%2);ts=[0,1]}
     R.fp??={};s.tm=mix(ts).sort((a,b)=>(R.fp[a]||0)-(R.fp[b]||0)).slice(0,2);s.tm.forEach(t=>R.fp[t]=(R.fp[t]||0)+1);
     R.fr=(R.fr||0)+1;s.w=pull();s.o=s.w.r.slice(0,8).map(x=>x.split('~').map(y=>y.trim()));s.f={};s.xs=0;s.a={};
     s.rep=s.tm.map(t=>{const m=this.mem(t);return m[R.fr%m.length]});enter('face',25)},
@@ -200,8 +200,8 @@ function Engine(io,saved){
    time(){if(s.p!=='do')return;s.o.forEach(p=>{const i=this.ci(p);s.ch[i][s.step]??=s.step%2?{by:p,d:[]}:{by:p,t:s.step?'ما فهمت شي':s.sug[i]}});s.got={};if(++s.step>=s.tot){s.a=s.b=0;enter('al',0)}else enter('do',s.step%2?80:45)}},
   dakheel:{ // كل واحد يكتب تلميح بالدور، والكل يشوف التلميحات، ثم التصويت
    start(){const m=mine('dakheel').map(o=>o.q),own=m.length>5&&Math.random()<.5;s.c=own?'كلامنا':mix(CATS.filter(x=>x!==R.lcat))[0];R.lcat=s.c;const l=own?m:DAK[s.c];s.w=draw('d'+s.c,l);
-    const c=s.ps.length>2?s.ps.filter(i=>i!==R.limp):s.ps;s.imp=R.limp=c[rnd(c.length)];s.ok={};s.v={};s.h=[];
-    s.o=mix([s.w,...mix(l.filter(w=>w!==s.w)).slice(0,5)]);s.or=mix(s.ps);s.n=0;enter('card',25)},
+    const l1=s.ps.filter(on),c=l1.length>2?l1.filter(i=>i!==R.limp):l1;s.imp=R.limp=c[rnd(c.length)];s.ok={};s.v={};s.h=[];
+    s.o=mix([s.w,...mix(l.filter(w=>w!==s.w)).slice(0,5)]);s.or=[...mix(l1),...s.ps.filter(i=>!on(i))];s.n=0;enter('card',25)},
    laps(){return s.or.length<6?2:1},
    card(p){return['peek',p===s.imp?'أنت الدخيل':s.w,s.c]},
    hints(){return['hints',s.or.filter(P).map(i=>[nm(i),s.h.filter(x=>x.by===i).map(x=>x.t),s.p==='hint'&&i===s.cur])]},
@@ -261,8 +261,8 @@ function Engine(io,saved){
  const lobby=()=>{s=R.st=null;R.g=null;R.fin=null;R.teams=false;R.k++;R.sk={};R.rd={};R.kk={};chooser();wait(R.played?40:0)};
  const ROUNDS={draw:n=>Math.min(6,n),dakheel:()=>3,top10:()=>3,feud:()=>3,koora:()=>1,gass:()=>1};
  const pickGame=id=>{s=R.st=null;R.fin=null;R.g=id;R.k++;R.rd={};R.sk={};const c=P(R.ch);if(c)c.cn=(c.cn||0)+1;const old=R.seen[id];R.seen[id]=1;R.played=true;R.rn=0;wait(old?10:30)};
- const begin=()=>{const id=R.g,ps=live().map(p=>p.id);if(!id||ps.length<minOf(id)){lobby();return false}
-  if(!R.rn){players().forEach(p=>{p.s=0;p.c=0});R.ts=[0,0,0,0];R.tp={};R.rt=(ROUNDS[id]||(()=>3))(ps.length);R.teams=id==='feud';R.tc=2;if(R.teams)mix(players()).forEach((p,i)=>p.t=i%2)}
+ const begin=()=>{const id=R.g,ps=players().map(p=>p.id);if(!id||live().length<minOf(id)){lobby();return false}
+  if(!R.rn){players().forEach(p=>{p.s=0;p.c=0});R.ts=[0,0,0,0];R.tp={};R.rt=(ROUNDS[id]||(()=>3))(ps.length);R.teams=id==='feud';R.tc=2;if(R.teams)[...mix(players().filter(p=>p.on)),...mix(players().filter(p=>!p.on))].forEach((p,i)=>p.t=i%2)}
   R.rn++;R.te=0;R.sk={};R.rd={};s=R.st={g:id,ps,d:{}};GAMES[id].start();return true};
  const late=()=>{if(s?.p==='res')R.rn<R.rt?begin():podium();else if(R.fin)lobby();else if(R.g)begin();
   else{const l=G.filter(g=>live().length>=minOf(g.id));l.length&&live().length>1?pickGame(l[rnd(l.length)].id):wait(0)}};
@@ -300,7 +300,7 @@ function Engine(io,saved){
  const minOf=id=>MIN[id]||1;
  const api={R,view,push,minOf,mine,board,players,seq:id=>seq[id]||0,
   join(tk,name,scr){if(R.ban.includes(tk))return null;const id=Object.keys(R.tk).find(i=>R.tk[i]===tk);return api.add(id||`p${++R.n}`,name,scr,tk)},
-  add(id,name,scr,tk){let p=P(id);name=String(name||'').trim().slice(0,14);if(p){p.on=true;if(name)p.n=name}else{if(R.ps.length>=20)return null;R.tk[id]=tk||id;const c=[0,0,0,0];players().forEach(x=>c[x.t]++);const t=c.slice(0,R.tc).indexOf(Math.min(...c.slice(0,R.tc)));p={id,n:name||'لاعب',t,s:0,w:0,cn:Math.max(0,...players().map(x=>x.cn||0)),on:true,scr:!!scr,c:Math.min(...players().map(x=>x.c||0),99)%99};R.ps.push(p);if(!R.ch&&!p.scr)R.ch=id}push();return p},
+  add(id,name,scr,tk){let p=P(id);name=String(name||'').trim().slice(0,14);if(p){p.on=true;if(name)p.n=name}else{if(R.ps.length>=20)return null;R.tk[id]=tk||id;const c=[0,0,0,0];players().forEach(x=>c[x.t]++);const t=c.slice(0,R.tc).indexOf(Math.min(...c.slice(0,R.tc)));p={id,n:name||'لاعب',t,s:0,w:0,cn:Math.max(0,...players().map(x=>x.cn||0)),on:true,scr:!!scr,c:Math.min(...players().map(x=>x.c||0),99)%99};R.ps.push(p);if(!R.ch&&!p.scr)R.ch=id;if(s&&s.p!=='res'&&!p.scr&&['koora','gass','top10','feud','draw'].includes(s.g)){s.ps.push(id);s.gs?.push(id)}}push();return p},
   drop(id){if(P(id)){drop(id);push()}},
   online(id,x){const p=P(id);if(!p||p.on===x)return;p.on=x;if(!x){if(s&&s.p!=='res')game().check?.();settle()}push()},
   act(id,k,a,v){const p=P(id);if(!p||p.scr)return;if(Object.hasOwn(ALL,a)){ALL[a](p,v);if(P(id))settle();push();return}if(!s||s.p==='res'||k!==R.k||!s.ps.includes(id))return;game().act(id,a,v);push()},

@@ -28,8 +28,9 @@ L.gass=L.gass.filter(x=>LIE[x.q]);
 const NEAR=[['مساحة=','المكسيك/إندونيسيا/ليبيا/السودان'],['عربية','عمان/سوريا/الأردن/تونس'],['سكانا (٢٠٢٥)','اليابان/المكسيك/مصر/الفلبين'],['السياح','تايلاند/البرتغال/الإمارات/الصين'],['للنفط','النرويج/قطر/نيجيريا/ليبيا'],['للتمر','المغرب/ليبيا/الكويت/قطر'],['للقهوة','كينيا/اليمن/كوستاريكا/غواتيمالا'],['مناطق','القصيم/جازان/الباحة'],['مدن','أبها/الخبر/حائل/نجران'],['في العالم','المكسيك/إندونيسيا/السودان/ليبيا']];
 if(DEMO[2]){
 const A=demoApi,me=DEMO[1],no=['سارة','فهد','خالد'].indexOf(me),pick=a=>a[rnd(a.length)],sec=(a,b)=>Date.now()+(a+Math.random()*(b-a))*1000;
-let hand=false,key='',at=0,pen=0,wrong=false;
-addEventListener('pointerdown',()=>{if(!hand){hand=true;parent.postMessage({demo:'hand'},'*')}},true);
+let busy=0,key='',at=0,pen=0;
+// لو لمست شاشته يعطيك فرصة ٢٠ ثانية تلعب بداله، ثم يكمل هو
+addEventListener('pointerdown',e=>{if(e.target.closest('#stage button,#stage input,#stage canvas'))busy=Date.now()+20000},true);addEventListener('input',()=>{busy=Date.now()+20000},true);
 const block=t=>A.view().b?.find(b=>b[0]===t),src=(g,q)=>L[g].find(x=>x.q===q);
 const said=()=>block('hints')?.[1]||[];
 const fits=(c,w,h)=>HINT[c][w].some(x=>judge(h,x)===2);
@@ -59,6 +60,6 @@ function plan(){ // [مفتاح، تأخير من، إلى، فعل، يتكرر
   if(pk[1]==='ans'){const g=src('koora',q)||src('gass',q),i=g?pk[2].find(o=>o[1]===g.r[0].split('~')[0]):null;return['an'+q,2.5,8,()=>A.act('ans',(i&&Math.random()<(src('koora',q)?.55:.4)?i:pick(pk[2]))[0])]}
   return['pk'+pk[1]+v.k,2,5,()=>A.act(pk[1],pick(pk[2])[0])]}
  if(btn){pen=0;return['bt'+btn[1]+v.k,1.5,4,()=>A.act(btn[1])]}}
-setInterval(()=>{if(hand)return;const p=plan();if(!p){key='';return}if(p[0]!==key){key=p[0];at=sec(p[1],p[2]);return}if(Date.now()>=at){at=p[4]?sec(p[1],p[2]):Infinity;p[3]()}},250);
+setInterval(()=>{if(Date.now()<busy)return;const p=plan();if(!p){key='';return}if(p[0]!==key){key=p[0];at=sec(p[1],p[2]);return}if(Date.now()>=at){at=p[4]?sec(p[1],p[2]):Infinity;p[3]()}},250);
 }
 }

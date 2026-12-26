@@ -131,7 +131,8 @@ function run(saved,tk){const go=c=>{reset();role='play';code=c;location.hash=c;w
   lobby=channel(`lammah:${c}`,m=>{if(!m||!E)return;if(m.e==='who')lobby.send({e:'host'});else if(m.e==='ink')onInk(m);else if(m.e==='join'&&/^[0-9a-f]{24}$/.test(m.tk)&&m.tk!==tk)seat(m)});
   if(saved){me=Object.keys(saved.tk).find(i=>saved.tk[i]===tk);for(const p of saved.ps)if(p.id!==me)link(p.id);E.resume();E.resend(me);lobby.send({e:'back'})}
   else{if(DEMO)parent.postMessage({demo:'code',code:c},'*');me='p1';E.join(tk,store('lammah-name'));countRoom()}
-  every(5000,()=>{for(const id in peers)if(Date.now()-peers[id].seen>22000)E.online(id,false)})};
+  let chk=Date.now();if(!DEMO)every(5000,()=>{const n=Date.now(),slept=n-chk>9000;chk=n; // الجوال كان نايم أو بالخلفية: لا نحسب البقية طالعين
+   for(const id in peers){if(slept)peers[id].seen=n;else if(n-peers[id].seen>26000)E.online(id,false)}})};
  if(saved)return go(saved.code);
  app.innerHTML='<div class="stage"><h2>نجهز الغرفة…</h2></div>';let n=0;
  const find=()=>{const c=String(10000+rnd(90000));let busy=false,t2=0;const t=channel(`lammah:${c}`,m=>{if(m?.e==='host')busy=true},(ok,q)=>{if(ok&&!t2){t.send({e:'who'});t2=setTimeout(()=>{t.close();busy&&++n<5?find():setTimeout(()=>go(c),250)},1100)}else if(!ok&&q!=='CLOSED'&&!t2){t2=1;home('ما قدرنا نفتح الغرفة. تأكد من النت وجرب مرة ثانية.')}})};find()}

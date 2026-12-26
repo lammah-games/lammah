@@ -3,6 +3,10 @@
 const SB_URL='https://msfofyjvnxybfyfxoebe.supabase.co',SB_KEY='sb_publishable_SeVWcEo7fuTRI6CFdpbcOw_LdYQQmZq';
 // صفحة التجربة demo.html تفتح عدة شاشات في صفحة وحدة، واسم الإطار demo:الاسم:الكود
 const DEMO=window.name.startsWith('demo:')?window.name.split(':'):null;
+// المتصفح يبطّئ مؤقتات الإطارات المخفية، فالتجربة تاخذ الوقت من الصفحة الأم
+if(DEMO){let n=0;const T=new Map(),add=(f,t,every)=>{T.set(++n,{f,at:Date.now()+(+t||0),every:every&&Math.max(50,+t||0)});return n};
+ window.setTimeout=(f,t,...a)=>add(()=>f(...a),t);window.setInterval=(f,t,...a)=>add(()=>f(...a),t,true);window.clearTimeout=window.clearInterval=i=>{T.delete(i)};
+ addEventListener('message',e=>{if(e.source!==parent||e.data?.demo!=='tick')return;const now=Date.now();for(const[i,x]of[...T])if(T.has(i)&&x.at<=now){if(x.every)x.at=now+x.every;else T.delete(i);x.f()}})}
 const LOCAL=!!DEMO||location.search.includes('net=local'); // للتجربة بين تبويبات نفس المتصفح بدون سيرفر
 const sb=LOCAL?null:supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
 function channel(topic,on,status=()=>{}){
