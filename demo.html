@@ -16,17 +16,18 @@ button.turn::after{content:"";position:absolute;inset-block-start:-5px;inset-inl
 :focus-visible{outline:3px solid #ffc42b;outline-offset:2px}
 #f{flex:1;position:relative}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden;background:#fff6e6}iframe.on{visibility:visible}
 </style></head><body>
-<p>أربع شاشات في جوالك. النقطة الصفراء تعني أن عنده شي يسويه. الوقت هنا أطول عشان تلحق تبدّل بينهم.</p>
+<p id="t"> أنت نورة، وسارة وفهد يلعبون معك لحالهم. افتح شاشتهم تشوف وش طالع لهم، وإذا لمستها صرت تلعب بدالهم.</p>
 <nav role="tablist" id="n"></nav><div id="f"></div>
 <script>
 {
 const n=document.getElementById('n'),f=document.getElementById('f'),L=[['نورة','نورة'],['سارة','سارة'],['فهد','فهد'],['tv','التلفزيون']],fr=[],bt=[];let at=0;
 const pick=i=>{at=i;fr.forEach((x,j)=>{x.classList.toggle('on',i===j);x.contentWindow?.postMessage({demo:'active',on:i===j},'*')});bt.forEach((b,j)=>b.setAttribute('aria-selected',i===j))};
 L.forEach(([,t],i)=>{const b=document.createElement('button');b.role='tab';b.textContent=t;b.onclick=()=>pick(i);n.append(b);bt.push(b)});
-const add=(i,code)=>{const x=document.createElement('iframe');x.name=`demo:${L[i][0]}${code?':'+code:''}`;x.title=L[i][1];x.src='index.html';f.append(x);fr[i]=x;x.onload=()=>x.contentWindow.postMessage({demo:'active',on:i===at},'*')};
+const add=(i,code)=>{const x=document.createElement('iframe');x.name=`demo:${L[i][0]}${code?':'+code:''}`;x.title=L[i][1];x.className=i===at?'on':'';x.src='index.html';f.append(x);fr[i]=x;x.onload=()=>x.contentWindow.postMessage({demo:'active',on:i===at},'*')};
 addEventListener('message',e=>{const i=fr.findIndex(x=>x.contentWindow===e.source),d=e.data;if(i<0||!d)return;
  if(d.demo==='code'){if(fr.length===1)for(let k=1;k<4;k++)add(k,d.code)}
  else if(d.demo==='turn')bt[i].classList.toggle('turn',!!d.on);
+ else if(d.demo==='hand')document.getElementById('t').textContent='صرت تلعب بدال '+L[i][0]+'. حدّث الصفحة عشان يرجع يلعب لحاله.';
  else if(d.t)fr.forEach((x,j)=>j!==i&&x.contentWindow.postMessage(d,'*'))});
 add(0);pick(0);
 }

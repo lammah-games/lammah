@@ -121,7 +121,7 @@ function join(c,tk,name,scr){reset();code=c;role=scr?'screen':'play';location.ha
  join.ping=()=>{ping();if(inn)hello()}}
 // ———— المشغّل: جوال واحد يشغّل المحرك بالخلفية. صاحبه لاعب عادي بنفس الشاشة والأزرار
 function run(saved,tk){const go=c=>{reset();role='play';code=c;location.hash=c;wake();
-  E=Engine({code:c,slow:DEMO?4:1,save:R=>store('lammah-run',{R,tk,at:Date.now()}),kick:id=>{if(id===me)setTimeout(()=>handOver('الأغلبية صوّتوا لإخراجك من الغرفة.'));else{peers[id]?.ch.send({e:'kick'});unlink(id)}},
+  E=Engine({code:c,slow:DEMO?1.5:1,save:R=>store('lammah-run',{R,tk,at:Date.now()}),kick:id=>{if(id===me)setTimeout(()=>handOver('الأغلبية صوّتوا لإخراجك من الغرفة.'));else{peers[id]?.ch.send({e:'kick'});unlink(id)}},
    send:(id,v,q)=>{const r=v.end?Math.max(0,v.end-Date.now()):0;if(id===me)queueMicrotask(()=>E&&show(v,r));else peers[id]?.ch.send({e:'v',v,s:q,r})}},saved);
   lobby=channel(`lammah:${c}`,m=>{if(!m||!E)return;if(m.e==='who')lobby.send({e:'host'});else if(m.e==='ink')onInk(m);else if(m.e==='join'&&/^[0-9a-f]{24}$/.test(m.tk)&&m.tk!==tk)seat(m)});
   if(saved){me=Object.keys(saved.tk).find(i=>saved.tk[i]===tk);for(const p of saved.ps)if(p.id!==me)link(p.id);E.resume();E.resend(me);lobby.send({e:'back'})}
@@ -167,6 +167,7 @@ addEventListener('beforeunload',e=>{if(!DEMO&&E&&E.players().length>1)e.preventD
 addEventListener('hashchange',()=>{if(!role)home()});
 // رجوع بعد تحديث الصفحة
 const H=store('lammah-run'),M=store('lammah-me'),hc=location.hash.slice(1),fresh=x=>x&&Date.now()-x.at<3*36e5;
-if(DEMO){store('lammah-name',DEMO[1]);if(DEMO[2])join(DEMO[2],uid(),DEMO[1]==='tv'?'':DEMO[1],DEMO[1]==='tv');else run(null,uid())}
+if(DEMO){window.demoApi={view:()=>V,act,stroke:s=>{const k=+livePad()?.dataset.k;if(!k)return;ink.d.push(s);paint($('.pad canvas'),ink.d);lobby.send({e:'ink',op:'s',k,i:ink.d.length-1,s})}};if(DEMO[1]!=='tv'){const b=document.createElement('script');b.src='bot.js';document.head.append(b)}
+ store('lammah-name',DEMO[1]);if(DEMO[2])join(DEMO[2],uid(),DEMO[1]==='tv'?'':DEMO[1],DEMO[1]==='tv');else run(null,uid())}
 else if(fresh(H)&&H.R.code===hc)run(H.R,H.tk);else if(fresh(M)&&M.code===hc)join(M.code,M.tk,M.name,M.scr);else home();
 }
