@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>تجربة لمّة</title>
-<meta name="claude:search" content="تجربة موقع لمّة لألعاب الجمعات العربية: أربع شاشات في صفحة وحدة (المضيفة، لاعبين اثنين، وشاشة عرض) تتنقل بينها وتشوف وش يطلع عند كل لاعب في ١٠ ألعاب مثل ارسم وخمّن ومين الدخيل والقنبلة. Demo of Arabic multi-phone party games with tabs per phone.">
+<meta name="claude:search" content="تجربة موقع لمّة لألعاب الجمعات العربية: أربع شاشات في صفحة وحدة (ثلاثة لاعبين وشاشة عرض) تتنقل بينها وتشوف وش يطلع عند كل لاعب في ألعاب مثل ارسم وخمّن ومين الدخيل وكلام الناس. Demo of Arabic multi-phone party games with tabs per phone.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="fonts.css">
 <style>
@@ -20,9 +20,9 @@ button.turn::after{content:"";position:absolute;inset-block-start:-5px;inset-inl
 <nav role="tablist" id="n"></nav><div id="f"></div>
 <script>
 {
-const n=document.getElementById('n'),f=document.getElementById('f'),L=[['نورة','نورة، المضيفة'],['سارة','سارة'],['فهد','فهد'],['tv','التلفزيون']],fr=[],bt=[];let at=0;
+const n=document.getElementById('n'),f=document.getElementById('f'),L=[['نورة','نورة'],['سارة','سارة'],['فهد','فهد'],['tv','التلفزيون']],fr=[],bt=[];let at=0;
 const pick=i=>{at=i;fr.forEach((x,j)=>{x.classList.toggle('on',i===j);x.contentWindow?.postMessage({demo:'active',on:i===j},'*')});bt.forEach((b,j)=>b.setAttribute('aria-selected',i===j))};
-L.forEach(([,t],i)=>{const b=document.createElement('button');b.role='tab';b.textContent=i?t:'نورة (المضيفة)';b.onclick=()=>pick(i);n.append(b);bt.push(b)});
+L.forEach(([,t],i)=>{const b=document.createElement('button');b.role='tab';b.textContent=t;b.onclick=()=>pick(i);n.append(b);bt.push(b)});
 const add=(i,code)=>{const x=document.createElement('iframe');x.name=`demo:${L[i][0]}${code?':'+code:''}`;x.title=L[i][1];x.src='index.html';f.append(x);fr[i]=x;x.onload=()=>x.contentWindow.postMessage({demo:'active',on:i===at},'*')};
 addEventListener('message',e=>{const i=fr.findIndex(x=>x.contentWindow===e.source),d=e.data;if(i<0||!d)return;
  if(d.demo==='code'){if(fr.length===1)for(let k=1;k<4;k++)add(k,d.code)}
