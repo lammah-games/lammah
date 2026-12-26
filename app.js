@@ -2,7 +2,7 @@
 {
 const app=document.getElementById('app'),$=q=>document.querySelector(q);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
+const mem={},store=(k,v)=>{if(DEMO){if(v===undefined)return mem[k]??null;mem[k]=v;return}try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
 const uid=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const art=id=>`<svg viewBox="0 0 400 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${ART[id]||''}</svg>`;
 let role=null,code='',me='',lobby=null,mine=null,E=null,V=null,clockEnd=0,hostTab='games',seqSeen=0,lastHeard=0,timers=[],mute=!!store('lammah-mute');
@@ -10,9 +10,10 @@ const peers={};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)};
 const every=(ms,f)=>timers.push(setInterval(f,ms));
 // ———— الصوت
+let quiet=!!DEMO&&!!DEMO[2];if(DEMO)addEventListener('message',e=>{if(e.source===parent&&e.data?.demo==='active')quiet=!e.data.on});
 let ac;const audio=()=>{try{ac??=new AudioContext();ac.resume()}catch{}};
-const beep=(f,d,v=.2,type='square')=>{if(mute||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
-const blast=()=>{try{navigator.vibrate?.(600)}catch{}if(mute||!ac)return;const l=ac.sampleRate*1.2,b=ac.createBuffer(1,l,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<l;i++)a[i]=(Math.random()*2-1)*(1-i/l)**3;const s=ac.createBufferSource(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=900;s.buffer=b;s.connect(f).connect(ac.destination);s.start();beep(60,.9,.5,'sine')};
+const beep=(f,d,v=.2,type='square')=>{if(quiet||mute||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+const blast=()=>{if(quiet)return;try{navigator.vibrate?.(600)}catch{}if(mute||!ac)return;const l=ac.sampleRate*1.2,b=ac.createBuffer(1,l,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<l;i++)a[i]=(Math.random()*2-1)*(1-i/l)**3;const s=ac.createBufferSource(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=900;s.buffer=b;s.connect(f).connect(ac.destination);s.start();beep(60,.9,.5,'sine')};
 addEventListener('pointerdown',audio);
 let tickN=0;setInterval(()=>{if($('.bomb')&&++tickN)beep(tickN%2?900:700,.06)},420);
 let lock;const wake=()=>navigator.wakeLock?.request('screen').then(l=>lock=l,()=>{});
@@ -66,7 +67,7 @@ let lastSec=-1;
 function tick(){const e=document.querySelectorAll('.clk');if(!e.length)return;const l=clockEnd?Math.max(0,Math.ceil((clockEnd-Date.now())/1000)):0,t=!clockEnd?'':l>59?`${num(Math.floor(l/60))}:${num(l%60).padStart(2,'٠')}`:num(l);e.forEach(x=>{if(x.textContent!==t)x.textContent=t});
  if(l!==lastSec){lastSec=l;if(l&&l<=5)beep(700,.07,.12);if(!l&&clockEnd){beep(330,.5);if(role!=='screen'){const d=$('[data-draft]'),p=$('.pad[data-k="0"]');if(d&&!d.done){d.done=1;act('sub',d.querySelector('input').value)}if(p&&!p.done){p.done=1;act('sub',ink.d)}}}}}
 setInterval(tick,200);
-function show(v,rem){V=v;clockEnd=v.end?Date.now()+rem:0;if(role==='host'&&!E.R.st)hostLobby();else{if(role==='host'&&$('#hosty'))app.innerHTML='';stage(v);if(role==='host')hostBar()}message(v.msg)}
+function show(v,rem){V=v;clockEnd=v.end?Date.now()+rem:0;if(role==='host'&&!E.R.st)hostLobby();else{if(role==='host'&&$('#hosty'))app.innerHTML='';stage(v);if(role==='host')hostBar()}message(v.msg);if(DEMO)parent.postMessage({demo:'turn',on:!!v.b&&!(role==='host'&&!E.R.st)&&v.b.some(b=>['btn','two','say','draft','pad'].includes(b[0])||(b[0]==='pick'&&b[1]!=='team'&&b[3]==null))},'*')}
 let seenMsg='';function message(m){const o=$('#msg');if(!m){o?.remove();seenMsg='';return}if(m===seenMsg)return;o?.remove();seenMsg=m;const d=document.createElement('div');d.id='msg';d.className='sun'+(m.length>40?' long':'');d.innerHTML=`<span></span><button class="btn">${role==='host'?'شيلها من عند الكل':'سكّر'}</button>`;d.firstChild.textContent=m;d.lastChild.onclick=()=>{if(role==='host')E.set(R=>R.msg='');else d.remove()};document.body.append(d);beep(660,.3,.15,'triangle')}
 const ICON={on:'<path d="M4 9v6h4l5 4V5L8 9zM17 9q2 3 0 6M20 6q4 6 0 12"/>',off:'<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>'};
 const bar=()=>`<div class="bar"><b>الغرفة <bdi>${esc(code)}</bdi></b><button data-do="mute" aria-label="الصوت"><svg viewBox="0 0 24 24">${mute?ICON.off:ICON.on}</svg></button><button data-do="leave">${role==='host'?'إنهاء':'خروج'}</button></div>`;
@@ -112,7 +113,7 @@ function join(c,tk,name,scr){reset();code=c;me=tk;role=scr?'screen':'guest';loca
 function host(saved){const go=c=>{reset();role='host';code=c;me='h';location.hash=c;wake();
   E=Engine({code:c,save:R=>store('lammah-host',{R,at:Date.now()}),send:(id,v,s)=>{const r=v.end?Math.max(0,v.end-Date.now()):0;if(id==='h')queueMicrotask(()=>role==='host'&&show(E.view('h'),r));else peers[id]?.ch.send({e:'v',v,s,r})},changed:()=>{if(E&&!E.R.st)queueMicrotask(()=>role==='host'&&!E.R.st&&hostLobby())}},saved);
   lobby=channel(`lammah:${c}`,m=>{if(!m)return;if(m.e==='who')lobby.send({e:'host'});else if(m.e==='ink')onInk(m);else if(m.e==='join'&&/^[0-9a-f]{24}$/.test(m.tk))seat(m)});
-  if(saved){for(const p of saved.ps)if(p.id!=='h')link(p.id);E.resume();E.resend('h');lobby.send({e:'back'})}else{E.R.cus=store('lammah-cus')||{};E.add('h',store('lammah-name'));countRoom()}
+  if(saved){for(const p of saved.ps)if(p.id!=='h')link(p.id);E.resume();E.resend('h');lobby.send({e:'back'})}else{if(DEMO)parent.postMessage({demo:'code',code:c},'*');E.R.cus=store('lammah-cus')||{};E.add('h',store('lammah-name'));countRoom()}
   every(5000,()=>{for(const id in peers)if(Date.now()-peers[id].seen>22000)E.online(id,false)})};
  if(saved)return go(saved.code);
  app.innerHTML='<div class="stage"><h2>نجهز الغرفة…</h2></div>';let n=0;
@@ -124,12 +125,12 @@ function link(id){if(peers[id])return peers[id];const p=peers[id]={seen:Date.now
 function seat(m){const known=E.R.ps.some(p=>p.id===m.tk);if(!known&&E.R.ps.length>=20)return;link(m.tk).seen=Date.now();if(known)E.resend(m.tk);E.add(m.tk,m.name,m.scr);if(!known&&!m.scr)beep(660,.15,.12,'triangle')}
 function kick(id,quiet){if(!quiet)peers[id]?.ch.send({e:'kick'});const c=peers[id]?.ch;delete peers[id];setTimeout(()=>c?.close(),600);E.drop(id)}
 const url=()=>location.origin+location.pathname+location.search+'#'+code;
-function qr(){const q=qrcode(0,'M');q.addData(url());q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}
+function qr(){if(DEMO)return'';const q=qrcode(0,'M');q.addData(url());q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}
 function hostLobby(){const R=E.R,f=document.activeElement?.id;
  if(R.g){if($('#hosty')?.dataset.g===R.g){countLine();return}return hostSetup()}
  const y=scrollY;app.className='milk';document.body.style.background='';clockEnd=0;
  const pl=E.players(),scr=R.ps.filter(p=>p.scr).length;
- app.innerHTML=bar()+`<div id="hosty"><div class="lobby"><div class="inv"><div class="qr" role="img" aria-label="باركود الدخول">${qr()}</div><div><p>صوّروا الباركود، أو ادخلوا بالكود:</p><div class="code5">${esc(code)}</div><button class="link" data-do="share">أرسل رابط الدخول</button></div></div>
+ app.innerHTML=bar()+`<div id="hosty"><div class="lobby"><div class="inv"><div class="qr" role="img" aria-label="باركود الدخول">${qr()}</div><div><p>${DEMO?'كود الغرفة، والبقية داخلين:':'صوّروا الباركود، أو ادخلوا بالكود:'}</p><div class="code5">${esc(code)}</div>${DEMO?'':'<button class="link" data-do="share">أرسل رابط الدخول</button>'}</div></div>
  <div><p><b>اللاعبين (${num(pl.length)})</b>${scr?`، ومعهم ${scr>1?num(scr)+' شاشات':'شاشة'} عرض`:''}</p><ul class="people" style="margin-top:8px">${pl.map(p=>`<li class="${p.on?'':'off'}">${esc(p.n)}${R.teams?`<button data-do="flip" data-v="${p.id}" style="width:auto;font-size:14px" aria-label="تغيير فريق ${esc(p.n)}">${TEAMS[p.t]}</button>`:''}${p.id==='h'?'':`<button data-do="kick" data-v="${p.id}" aria-label="إخراج ${esc(p.n)}">×</button>`}</li>`).join('')}</ul></div>
  <div class="opts"><button data-do="teams" data-v="1" aria-pressed="${!R.teams}">كل واحد لحاله</button>${[2,3,4].map(k=>`<button data-do="teams" data-v="${k}" aria-pressed="${R.teams&&R.tc===k}">${['','','فريقين','٣ فرق','٤ فرق'][k]}</button>`).join('')}${R.teams?'<button data-do="shuffle">وزّعهم عشوائي</button>':''}</div>
  ${pl.some(p=>p.s)?`<div>${bars(E.board().map(r=>r.slice(0,2)))}<button class="link" data-do="zero">تصفير النقاط</button></div>`:''}
@@ -168,9 +169,10 @@ const DO={
  src(v){const g=E.R.g;E.R.src[g]=v;E.push();document.querySelectorAll('[data-do=src]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))},
  go(){audio();if(!E.start())toast('العدد ما يكفي.')},next(){E.next()}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!role)return;wake();if(role==='host')E.push();else join.ping?.()});
-addEventListener('beforeunload',e=>{if(role==='host'&&E.players().length>1)e.preventDefault()});
+addEventListener('beforeunload',e=>{if(!DEMO&&role==='host'&&E.players().length>1)e.preventDefault()});
 addEventListener('hashchange',()=>{if(!role)home()});
 // رجوع بعد تحديث الصفحة
 const H=store('lammah-host'),M=store('lammah-me'),hc=location.hash.slice(1),fresh=x=>x&&Date.now()-x.at<3*36e5;
-if(fresh(H)&&H.R.code===hc)host(H.R);else if(fresh(M)&&M.code===hc)join(M.code,M.tk,M.name,M.scr);else home();
+if(DEMO){store('lammah-name',DEMO[1]);if(DEMO[2])join(DEMO[2],uid(),DEMO[1]==='tv'?'':DEMO[1],DEMO[1]==='tv');else host()}
+else if(fresh(H)&&H.R.code===hc)host(H.R);else if(fresh(M)&&M.code===hc)join(M.code,M.tk,M.name,M.scr);else home();
 }
