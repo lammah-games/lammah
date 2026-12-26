@@ -1,0 +1,13 @@
+'use strict';
+// القنوات: Supabase Realtime Broadcast. المفتاح العام مصمم ينحط في المتصفح، وما يفتح أي جدول.
+const SB_URL='https://msfofyjvnxybfyfxoebe.supabase.co',SB_KEY='sb_publishable_SeVWcEo7fuTRI6CFdpbcOw_LdYQQmZq';
+const LOCAL=location.search.includes('net=local'); // للتجربة بين تبويبات نفس المتصفح بدون سيرفر
+const sb=LOCAL?null:supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+function channel(topic,on,status=()=>{}){
+ if(LOCAL){const c=new BroadcastChannel(topic);c.onmessage=e=>on(e.data);setTimeout(()=>status(true));return{send:m=>c.postMessage(JSON.parse(JSON.stringify(m))),close:()=>c.close()}}
+ let ok=false,q=[],closed=false;
+ const c=sb.channel(topic,{config:{broadcast:{self:false}}});
+ const put=m=>c.send({type:'broadcast',event:'m',payload:m});
+ c.on('broadcast',{event:'m'},m=>on(m.payload)).subscribe(s=>{if(closed)return;ok=s==='SUBSCRIBED';status(ok,s);if(ok){q.forEach(put);q=[]}});
+ return{send:m=>{if(ok)put(m);else{q.push(m);q=q.slice(-30)}},close:()=>{closed=true;sb.removeChannel(c)}}}
+const countRoom=()=>{if(!LOCAL)sb.rpc('room_opened').then(()=>{},()=>{})};
