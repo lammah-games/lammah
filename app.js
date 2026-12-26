@@ -52,8 +52,10 @@ const B={
  draft:t=>`<form class="say" data-a="sub" data-draft="1"><input class="field" aria-label="النص" placeholder="${esc(t)}" maxlength="60" autocomplete="off" enterkeyhint="send"><button class="btn">أرسل</button></form>`,
  pad:k=>`<div class="pad" data-k="${+k}"><canvas width="900" height="900" aria-label="لوحة الرسم"></canvas><div class="tools">${[['#2a1210','أسود'],['#cc2d1c','أحمر'],['#1763c6','أزرق'],['#2b8a3e','أخضر'],['#ffc42b','أصفر'],['#8a4b22','بني'],['#ffffff','ممحاة']].map(([c,t])=>`<button data-pen="${c}" aria-label="${t}" title="${t}" aria-pressed="${pen[0]===c}"><i style="background:${c}"></i></button>`).join('')}<button class="t" data-pen="w">${pen[1]>.02?'خط رفيع':'خط عريض'}</button><button class="t" data-pen="u">تراجع</button><button class="t" data-pen="x">مسح الكل</button></div>${+k?'':'<button class="btn" data-a="sub" data-ink="1">خلصت الرسمة</button>'}</div>`,
  watch:k=>`<div class="watch" data-k="${+k}"><canvas width="900" height="900" aria-label="الرسمة"></canvas></div>`,still:()=>'<div class="watch"><canvas width="900" height="900" aria-label="الرسمة"></canvas></div>',
- peek:t=>`<div class="peek"><button class="btn alt" data-peek="${esc(t)}">اضغط مطوّل تشوف كلمتك</button></div>`,score:bars,code:c=>`<div class="tvin"><div class="qr">${qr()}</div><div class="code5">${esc(c)}</div></div>`,
- people:(l,tm)=>`<ul class="people">${l.map(p=>`<li class="${p.on?'':'off'}">${esc(p.n)}${tm?`<small>${TEAMS[p.t]}</small>`:''}</li>`).join('')}</ul>`};
+ peek:(t,c)=>`<div class="peek"><button data-peek="${esc(t)}">اعرض كلمتي</button>${c?`<span>الفئة: ${esc(c)}</span>`:''}</div>`,
+ hints:l=>`<ul class="hints">${l.map(([n,h,cur])=>`<li class="${cur?'cur':''}"><b>${esc(n)}</b><span>${h.length?h.map(esc).join('، '):cur?'يكتب…':''}</span></li>`).join('')}</ul>`,
+ len:t=>`<p class="fb">${esc(t)}</p>`,cup:()=>'<div class="cup"><svg viewBox="0 0 120 110" aria-hidden="true"><path d="M30 8H90V40Q90 74 60 78 30 74 30 40Z" fill="#ffc42b"/><path d="M72 8H90V40Q90 70 66 77 76 56 72 8Z" fill="#d89a10"/><path d="M30 18H12Q10 46 36 52M90 18H108Q110 46 84 52" fill="none" stroke="#d89a10" stroke-width="8" stroke-linecap="round"/><path d="M54 76H66V92H54Z" fill="#d89a10"/><rect x="38" y="90" width="44" height="14" rx="4" fill="#2a1210"/></svg></div>',score:bars,code:c=>`<div class="tvin"><div class="qr">${qr()}</div><div class="code5">${esc(c)}</div></div>`,
+ people:l=>`<ul class="people">${l.map(p=>`<li class="${p.on?'':'off'}">${esc(p.n)}</li>`).join('')}</ul>`};
 function mount(el,b){const[t,x]=b;
  if(t==='still')paint(el.querySelector('canvas'),cleanInk(x));
  if(t==='pad'){if(ink.k!==+x||!+x)ink={k:+x,d:[]};cur=null;paint(el.querySelector('canvas'),ink.d);if(+x)lobby.send({e:'ink',op:'req',k:+x})}
@@ -72,14 +74,18 @@ function tick(){const e=document.querySelectorAll('.clk');if(!e.length)return;co
  if(l!==lastSec){lastSec=l;if(l&&l<=5)beep(700,.07,.12);if(!l&&clockEnd){beep(330,.5);if(role!=='screen'){const d=$('[data-draft]'),p=$('.pad[data-k="0"]');if(d&&!d.done){d.done=1;act('sub',d.querySelector('input').value)}if(p&&!p.done){p.done=1;act('sub',ink.d)}}}}}
 setInterval(tick,200);
 function show(v,rem){const fresh=!V;V=v;clockEnd=v.end?Date.now()+rem:0;
- if(v.lob)lobbyView(v);else{if($('#lob'))app.innerHTML='';stage(v);foot(v)}
- message(v.msg);
- if(fresh&&role==='play'){const c=store('lammah-cus')||{};for(const g in c)if(c[g])act('cus',{g,t:c[g]})}
- if(DEMO)parent.postMessage({demo:'turn',on:v.lob?!v.lob.my:v.b.some(b=>['btn','two','say','draft','pad'].includes(b[0])||(b[0]==='pick'&&b[3]==null))},'*')}
+ if(v.lob)lobbyView(v);else{if($('#lob'))app.innerHTML='';stage(v)}
+ foot(v);message(v.msg);
+ if(fresh&&role==='play'){const c=store('lammah-cus')||{};for(const g in c)if(c[g])act('!cus',{g,t:c[g]})}
+ if(DEMO)parent.postMessage({demo:'turn',on:v.lob?v.lob.mine:v.b.some(b=>['btn','two','say','draft','pad'].includes(b[0])||(b[0]==='pick'&&b[3]==null))},'*')}
 let seenMsg=0;function message(m){if(!m||m.i===seenMsg)return;seenMsg=m.i;$('#msg')?.remove();const d=document.createElement('div');d.id='msg';d.className='sun'+(m.t.length>40?' long':'');d.innerHTML='<p></p><span></span><button class="btn">سكّر</button>';d.children[0].textContent=m.n+':';d.children[1].textContent=m.t;d.lastChild.onclick=()=>d.remove();setTimeout(()=>d.remove(),8000);document.body.append(d);beep(660,.3,.15,'triangle')}
 const ICON={on:'<path d="M4 9v6h4l5 4V5L8 9zM17 9q2 3 0 6M20 6q4 6 0 12"/>',off:'<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>'};
-const bar=()=>`<div class="bar"><b>الغرفة <bdi>${esc(code)}</bdi></b><button data-do="mute" aria-label="الصوت"><svg viewBox="0 0 24 24">${mute?ICON.off:ICON.on}</svg></button><button data-do="leave">خروج</button></div>`;
-function foot(v){let h=$('#hb');if(!v.sk){h?.remove();return}if(!h){h=document.createElement('div');h.id='hb';h.className='hostbar';app.append(h)}const t=`${v.sk[2]?'صوّتّ للتخطي':'نتخطى؟'} (${num(v.sk[0])} من ${num(v.sk[1])})`;if(h._t===t)return;h._t=t;h.innerHTML=`<button class="btn alt" data-a="skip" aria-pressed="${v.sk[2]}">${t}</button><button class="btn alt" data-do="msg">رسالة</button>`}
+const bar=()=>`<div class="bar"><b id="ttl">الغرفة <bdi>${esc(code)}</bdi></b><button data-do="menu" aria-label="القائمة"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>`;
+function foot(v){ // يطلع بس إذا فيه تصويت شغال
+ const t=$('#ttl');if(t){const x=v.t?`${v.t[0]}${v.t[1]?'، '+v.t[1]:''}`:'';if(x&&t.textContent!==x)t.textContent=x}
+ const l=[];if(v.sk?.[0])l.push([`${v.sk[3]}: نتخطى الجولة؟ (${num(v.sk[0])} من ${num(v.sk[1])})`,'!skip',null,v.sk[2]]);if(v.kk)l.push([`تصويت لإخراج ${v.kk[1]} (${num(v.kk[2])} من ${num(v.kk[3])})`,'!kick',v.kk[0],v.kk[4]]);
+ let h=$('#hb');const j=JSON.stringify(l);if(!l.length){h?.remove();return}if(!h){h=document.createElement('div');h.id='hb';app.append(h)}if(h._t===j)return;h._t=j;
+ h.innerHTML=l.map(([x,ac,val,me])=>`<div><span>${esc(x)}</span><button data-a="${ac}" data-v="${esc(JSON.stringify(val))}">${me?'تراجع':'موافق'}</button></div>`).join('')}
 // ———— الأفعال
 let actN=0;const waiting={};
 function act(a,v){if(!V)return;const m={e:'act',i:++actN,k:V.k,a,v};if(E){E.act(me,m.k,a,v);return}mine.send(m);waiting[m.i]={m,n:0}}
@@ -91,8 +97,7 @@ app.addEventListener('click',e=>{
  if(t.hasAttribute('aria-pressed'))t.parentNode.classList.contains('pick')&&t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));
  act(t.dataset.a,t.dataset.v?JSON.parse(t.dataset.v):undefined)});
 app.addEventListener('submit',e=>{const f=e.target;if(!f.matches('.say'))return;e.preventDefault();const i=f.querySelector('input'),v=i.value.trim();if(f.dataset.draft){if(!f.done){f.done=1;act('sub',v)}return}if(!v)return;act('say',v);i.value='';i.focus()});
-for(const[t,x]of[['pointerdown',1],['pointerup',0],['pointercancel',0]])addEventListener(t,e=>{if(x){const b=e.target.closest?.('[data-peek]');if(b)b.textContent=b.dataset.peek}else document.querySelectorAll('[data-peek]').forEach(b=>b.textContent='اضغط مطوّل تشوف كلمتك')});
-app.addEventListener('contextmenu',e=>e.target.closest('[data-peek]')&&e.preventDefault());
+app.addEventListener('click',e=>{const b=e.target.closest('[data-peek]');if(!b)return;const hid=b.textContent!==b.dataset.peek;b.textContent=hid?b.dataset.peek:'اعرض كلمتي';clearTimeout(b._h);if(hid)b._h=setTimeout(()=>b.textContent='اعرض كلمتي',4000)});
 // ———— الدخول
 const reset=()=>{timers.forEach(clearInterval);timers=[];lobby?.close();mine?.close();Object.values(peers).forEach(p=>p.ch.close());for(const k in peers)delete peers[k];for(const k in waiting)delete waiting[k];E?.stop();lobby=mine=E=V=null;role=null;seqSeen=0;clockEnd=0;$('#msg')?.remove();lock?.release?.()};
 function home(err){reset();store('lammah-me',null);app.className='';document.body.style.background='';const h=location.hash.slice(1).replace(/\D/g,'');
@@ -121,7 +126,7 @@ function join(c,tk,name,scr){reset();code=c;role=scr?'screen':'play';location.ha
  join.ping=()=>{ping();if(inn)hello()}}
 // ———— المشغّل: جوال واحد يشغّل المحرك بالخلفية. صاحبه لاعب عادي بنفس الشاشة والأزرار
 function run(saved,tk){const go=c=>{reset();role='play';code=c;location.hash=c;wake();
-  E=Engine({code:c,slow:DEMO?1.5:1,save:R=>store('lammah-run',{R,tk,at:Date.now()}),kick:id=>{if(id===me)setTimeout(()=>handOver('الأغلبية صوّتوا لإخراجك من الغرفة.'));else{peers[id]?.ch.send({e:'kick'});unlink(id)}},
+  E=Engine({code:c,slow:DEMO?1.4:1,save:R=>store('lammah-run',{R,tk,at:Date.now()}),kick:id=>{if(id===me)setTimeout(()=>handOver('الأغلبية صوّتوا لإخراجك من الغرفة.'));else{peers[id]?.ch.send({e:'kick'});unlink(id)}},
    send:(id,v,q)=>{const r=v.end?Math.max(0,v.end-Date.now()):0;if(id===me)queueMicrotask(()=>E&&show(v,r));else peers[id]?.ch.send({e:'v',v,s:q,r})}},saved);
   lobby=channel(`lammah:${c}`,m=>{if(!m||!E)return;if(m.e==='who')lobby.send({e:'host'});else if(m.e==='ink')onInk(m);else if(m.e==='join'&&/^[0-9a-f]{24}$/.test(m.tk)&&m.tk!==tk)seat(m)});
   if(saved){me=Object.keys(saved.tk).find(i=>saved.tk[i]===tk);for(const p of saved.ps)if(p.id!==me)link(p.id);E.resume();E.resend(me);lobby.send({e:'back'})}
@@ -143,23 +148,24 @@ function handOver(why){ // طلع المشغّل: نسلّم الغرفة لأو
 const url=()=>location.origin+location.pathname+location.search+'#'+code;
 function qr(){if(DEMO)return'';const q=qrcode(0,'M');q.addData(url());q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}
 function lobbyView(v){const l=v.lob,y=$('#lob')?scrollY:0;app.className='milk';document.body.style.background='';document.querySelector('meta[name=theme-color]').content='#fff6e6';
- const n=l.ps.filter(p=>p.on).length,nv=Object.keys(l.votes).length;
- app.innerHTML=bar()+`<div id="lob"><div class="lobby"><div class="inv"><div class="qr" role="img" aria-label="باركود الدخول">${qr()}</div><div><p>${DEMO?'كود الغرفة، والبقية داخلين:':'صوّروا الباركود، أو ادخلوا بالكود:'}</p><div class="code5">${esc(code)}</div>${DEMO?'':'<button class="link" data-do="share">أرسل رابط الدخول</button>'}</div></div>
- <div><p><b>اللاعبين (${num(l.ps.length)})</b>${l.scr?'، ومعهم شاشة عرض':''}</p><ul class="people" style="margin-top:8px">${l.ps.map(p=>`<li class="${p.on?'':'off'}">${esc(p.n)}${l.teams?`<small>${TEAMS[p.t]}</small>`:''}${p.kk?`<small>إخراج ${num(p.kk)} من ${num(l.kn)}</small>`:''}${p.id===v.me?'<small>أنت</small>':n>2?`<button data-do="kick" data-v="${p.id}" data-n="${esc(p.n)}" data-m="${p.mk?1:''}" aria-label="تصويت لإخراج ${esc(p.n)}">×</button>`:''}</li>`).join('')}</ul></div>
- <div class="opts"><button data-a="mode" data-v="0" aria-pressed="${!l.teams}">كل واحد لحاله${l.md[0]?` (${num(l.md[0])})`:''}</button><button data-a="mode" data-v="1" aria-pressed="${l.teams}">فريقين${l.md[1]?` (${num(l.md[1])})`:''}</button>${l.teams?TEAMS.slice(0,2).map((t,i)=>`<button data-a="team" data-v="${i}" aria-pressed="${l.ps.find(p=>p.id===v.me)?.t===i}">أنا في ${t}</button>`).join(''):''}</div>
- ${l.score?bars(l.score):''}
- <div class="opts"><button data-do="cus">أضف كلامك للألعاب</button><button data-do="msg">رسالة للكل</button></div></div>
- <div class="pickhead"><h2>وش نلعب؟</h2>${nv?'<span class="clk" role="timer"></span>':''}<p>${nv?'الأكثر أصوات يفوز.':'كل واحد يختار، والأكثر أصوات يفوز.'}</p></div>
- <div id="posters">${G.map(g=>{const few=n<(MIN[g.id]||1);return`<button class="poster ${g.c}" data-a="vote" data-v="${esc(JSON.stringify(g.id))}" data-one="1" aria-pressed="${l.my===g.id}" ${few?'disabled':''}><h2>${g.h}</h2><p>${few?`تحتاج ${num(MIN[g.id])} لاعبين.`:g.t}</p>${art(g.id)}${l.votes[g.id]?`<b class="vt">${num(l.votes[g.id])}</b>`:''}</button>`}).join('')}</div></div>`;scrollTo(0,y);tick()}
+ const n=v.ps.filter(p=>p.on).length;
+ app.innerHTML=bar()+`<div id="lob"><div class="lobby"><div class="inv"><div class="qr" role="img" aria-label="باركود الدخول">${qr()}</div><div><p>كود الغرفة</p><div class="code5">${esc(code)}</div>${DEMO?'':'<button class="link" data-do="share">أرسل رابط الدخول</button>'}</div></div>
+ <ul class="people">${v.ps.map(p=>`<li class="${p.on?'':'off'}">${esc(p.n)}${p.w?`<small class="w">${'<i></i>'.repeat(Math.min(p.w,5))}${p.w>5?num(p.w):''}</small>`:''}</li>`).join('')}</ul></div>
+ <div class="pickhead ${l.mine?'mine':''}"><h2>${n<2?'ننتظر البقية':l.mine?'دورك، اختار اللعبة':`اختيار اللعبة عند ${esc(l.ch)}`}</h2>${v.end?'<span class="clk" role="timer"></span>':''}<p>${n<2?'أرسل لهم الكود، وإذا دخلوا تبدؤون.':'كل مرة واحد منكم يختار، بالدور.'}</p></div>
+ <div id="posters" class="${l.mine&&n>1?'':'dim'}">${G.map(g=>{const few=n<(MIN[g.id]||1);return`<button class="poster ${g.c}" data-a="!pick" data-v="${esc(JSON.stringify(g.id))}" ${few||!l.mine?'disabled':''}><h2>${g.h}</h2><p>${few&&n>1?`تحتاج ${num(MIN[g.id])} لاعبين.`:g.t}</p>${art(g.id)}</button>`}).join('')}</div></div>`;scrollTo(0,y);tick()}
 function ask(title,body,yes,f){const d=document.createElement('dialog');d.innerHTML=`<form method="dialog"><h2>${title}</h2>${body}<button class="btn" style="background:#2a1210;color:#fff6e6" value="y">${yes}</button><button class="btn alt" value="n">إلغاء</button></form>`;d.onclose=()=>{if(d.returnValue==='y')f(d);d.remove()};document.body.append(d);d.showModal();return d}
 const DO={
  open(){const nm=$('#nm').value.trim();if(!nm){toast('اكتب اسمك أول.');$('#nm').focus();return}store('lammah-name',nm);audio();run(null,uid())},tv(){enter(true)},
- mute(_,b){mute=!mute;store('lammah-mute',mute);b.innerHTML=`<svg viewBox="0 0 24 24">${mute?ICON.off:ICON.on}</svg>`},
+ menu(){const v=V||{},g=(v.ps||[]).filter(p=>p.id!==v.me&&p.on),it=(t,k,x='')=>`<button type="button" class="btn alt" data-m="${k}" data-x="${x}">${t}</button>`,play=role==='play';
+  const d=document.createElement('dialog');d.className='menu';const main=()=>{d.innerHTML=`<p>الغرفة <bdi>${esc(code)}</bdi></p>${DEMO?'':it('أرسل رابط الدخول','share')}${play&&v.sk?it(v.sk[2]?'تراجع عن التخطي':'أبي نتخطى الجولة','skip'):''}${play?it('أضف كلامك للألعاب','cus')+it('رسالة للكل','msg'):''}${it(mute?'شغّل الصوت':'اكتم الصوت','mute')}${play&&g.length>1?it('إخراج لاعب','who'):''}${it('خروج من الغرفة','leave')}<button type="button" class="btn" data-m="x">رجوع</button>`};main();
+  d.onclick=e=>{const b=e.target.closest('[data-m]');if(!b){if(e.target===d)d.close();return}const k=b.dataset.m;
+   if(k==='who'){d.innerHTML=`<p>مين؟ ما يطلع إلا إذا وافق أغلب الموجودين.</p>${g.map(p=>it(esc(p.n),'kick',p.id)).join('')}<button type="button" class="btn" data-m="x">رجوع</button>`;return}
+   d.close();if(k==='skip')act('!skip');else if(k==='kick')act('!kick',b.dataset.x);else if(k==='mute'){mute=!mute;store('lammah-mute',mute);toast(mute?'الصوت مكتوم.':'الصوت شغال.')}else if(k!=='x')DO[k]()};
+  d.onclose=()=>d.remove();document.body.append(d);d.showModal()},
  leave(){ask('تطلع من الغرفة؟','<p>البقية يكملون بدونك.</p>','اطلع',()=>{if(E)return handOver();mine?.send({e:'bye'});setTimeout(()=>{history.replaceState(null,'',location.pathname+location.search);home()},250)})},
  async share(){const t={title:'لمّة',text:`ادخلوا غرفتنا في لمّة، الكود ${code}`,url:url()};try{if(navigator.share)await navigator.share(t);else{await navigator.clipboard.writeText(t.url);toast('انتسخ الرابط.')}}catch{}},
- kick(id,b){if(b.dataset.m)return act('kick',id);ask(`تصوّت لإخراج ${esc(b.dataset.n)}؟`,'<p>ما يطلع إلا إذا وافق أغلب الموجودين.</p>','صوّت لإخراجه',()=>act('kick',id))},
- msg(){ask('رسالة للكل','<textarea maxlength="120" aria-label="الرسالة" placeholder="العشا جاهز!" style="min-height:90px"></textarea><p>تطلع باسمك على كل الشاشات.</p>','أرسل',d=>{const t=d.querySelector('textarea').value.trim();if(t)act('msg',t)})},
- cus(){const mem0=store('lammah-cus')||{},d=ask('أضف كلامك للألعاب',`<select class="field" aria-label="اللعبة">${G.map(g=>`<option value="${g.id}">${g.h}</option>`).join('')}</select><p class="fmt"></p><textarea aria-label="كلامك"></textarea><p class="ct"></p>`,'احفظ',()=>{store('lammah-cus',mem0);act('cus',{g:sel.value,t:mem0[sel.value]||''});toast('انضاف. بيطلع مع كلام اللعبة.')}),sel=d.querySelector('select'),t=d.querySelector('textarea');
+ msg(){ask('رسالة للكل','<textarea maxlength="120" aria-label="الرسالة" placeholder="العشا جاهز!" style="min-height:90px"></textarea><p>تطلع باسمك على كل الشاشات.</p>','أرسل',d=>{const t=d.querySelector('textarea').value.trim();if(t)act('!msg',t)})},
+ cus(){const mem0=store('lammah-cus')||{},d=ask('أضف كلامك للألعاب',`<select class="field" aria-label="اللعبة">${G.map(g=>`<option value="${g.id}">${g.h}</option>`).join('')}</select><p class="fmt"></p><textarea aria-label="كلامك"></textarea><p class="ct"></p>`,'احفظ',()=>{store('lammah-cus',mem0);act('!cus',{g:sel.value,t:mem0[sel.value]||''});toast('انضاف. بيطلع مع كلام اللعبة.')}),sel=d.querySelector('select'),t=d.querySelector('textarea');
   const upd=()=>{const g=G.find(x=>x.id===sel.value),all=t.value.split('\n').filter(x=>x.trim()).length;d.querySelector('.fmt').textContent=g.f;t.placeholder=g.x;d.querySelector('.ct').textContent=all?`جاهز للعب: ${num(parseMine(g,t.value).length)} من ${num(all)}.`:''};
   const load=()=>{t.value=mem0[sel.value]||'';upd()};sel.onchange=load;t.oninput=()=>{mem0[sel.value]=t.value;upd()};load()}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!role)return;wake();if(E)E.push();else join.ping?.()});

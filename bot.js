@@ -15,28 +15,50 @@ const PIC={
 'مظلة':[C(.5,.45,.3,U,.018,.5,1),l(U,.2,.45,.8,.45),l(K,.5,.15,.5,.8,.46,.86,.4,.82)],
 'ساعة':[C(.5,.5,.32),l(K,.5,.5,.5,.28),l(R,.5,.5,.66,.58),l(K,.5,.2,.5,.23),l(K,.5,.77,.5,.8),l(K,.2,.5,.23,.5),l(K,.77,.5,.8,.5)]};
 L.draw=L.draw.filter(x=>PIC[x.q]);
-if(DEMO[2]){ // نورة ما لها لاعب آلي، بس نفس كلمات الرسم
-const A=demoApi,me=DEMO[1],pick=a=>a[rnd(a.length)],sec=(a,b)=>Date.now()+(a+Math.random()*(b-a))*1000;
-let hand=false,key='',at=0,pen=0,said=[];
+// تلميحات الدخيل: كل كلمة لها أربع تلميحات، والتجربة تلعب بهالكلمات بس
+const HINT={'أكل':{'كبسة':'رز/غدا/صينية/بهارات','بيتزا':'جبن/مثلث/فرن/كرتون','شاورما':'ثوم/سيخ/عشا/لفة','سوشي':'سمك/اليابان/عيدان/نيء','كنافة':'جبن/حلا/شيرة/نابلس','لقيمات':'رمضان/دبس/كروية/حلا'},
+'أماكن':{'مطار':'شنطة/جواز/انتظار/وداع','مستشفى':'إبرة/مريض/ممرضة/موعد','مدرسة':'واجب/صباح/جرس/طابور','سينما':'فشار/ظلام/تذكرة/شاشة','حلاق':'مقص/كرسي/ذقن/مراية','فندق':'غرفة/حجز/استقبال/شنطة'},
+'حيوانات':{'جمل':'صحراء/حليب/صبر/سباق','بطريق':'ثلج/يمشي/بارد/أبيض','قطة':'بيت/ناعمة/لعب/حليب','صقر':'صيد/سريع/غالي/فوق','تمساح':'نهر/أسنان/أخضر/خطير','سلحفاة':'بطيئة/بحر/بيض/قديمة'},
+'في البيت':{'ثلاجة':'بارد/مطبخ/نور/عصير','مكيف':'صيف/ريموت/بارد/صوت','دلة':'ضيوف/فنجال/تمر/مجلس','غسالة':'صابون/تدور/صوت/موية','مخدة':'راس/ناعمة/ليل/حلم','مبخرة':'جمر/ضيوف/ريحة/مجلس'}};
+CATS.length=0;for(const c in DAK)delete DAK[c];for(const c in HINT){CATS.push(c);DAK[c]=Object.keys(HINT[c]);for(const w in HINT[c])HINT[c][w]=HINT[c][w].split('/')}
+// كذبة لكل واحد من الثلاثة تناسب السؤال
+const LIE={'وش لون دم الأخطبوط؟':['أخضر','أسود','وردي'],'وش الحيوان الوطني لاسكتلندا؟':['النسر','الثعلب','الخروف'],'وش أول شي انباع بالباركود سنة ١٩٧٤؟':['حليب','شوكولاتة','علبة تونة'],'وين انصور أول فيديو في يوتيوب؟':['مطعم','غرفة نوم','جامعة'],'وش كانت تبيع نينتندو قبل ألعاب الفيديو؟':['ساعات','دمى خشب','دراجات'],'وش كانت تبيع سامسونج أول ما بدت؟':['أقمشة','ثلاجات','أرز'],'وش كانت تصنع لمبرقيني قبل السيارات؟':['دبابات','قوارب','دراجات نارية'],'وش أكثر دولة فيها أهرامات؟':['مصر','المكسيك','بيرو'],'وش أكثر دولة فيها بحيرات؟':['فنلندا','روسيا','السويد'],'كم عظمة في رقبة الزرافة؟':['١٤','٢٢','١٢'],'وش الطير اللي يقدر يطير للوراء؟':['الببغاء','العصفور','البومة'],'وش الحيوان اللي ما يقدر يطلع لسانه؟':['السلحفاة','البطريق','القرش'],'وش لون جلد الدب القطبي تحت الفرو؟':['أبيض','وردي','رمادي'],'وش لون الصندوق الأسود حق الطيارة؟':['أسود','أصفر','أحمر'],'وش الكوكب اللي يومه أطول من سنته؟':['عطارد','المشتري','زحل'],'من وين أصل الكرواسون؟':['سويسرا','إيطاليا','بلجيكا'],'وش الدولة اللي طلعت منها البيتزا بالأناناس؟':['أمريكا','البرازيل','الفلبين'],'كم دقيقة تقريبا طولت أقصر حرب في التاريخ؟':['٩٠','١٥','٦٠'],'وش الفاكهة اللي علميا تنحسب من التوت؟':['الخوخ','المانجو','الرمان']};
+L.gass=L.gass.filter(x=>LIE[x.q]);
+// إجابات غلط بس معقولة لكل قائمة
+const NEAR=[['مساحة=','المكسيك/إندونيسيا/ليبيا/السودان'],['عربية','عمان/سوريا/الأردن/تونس'],['سكانا (٢٠٢٥)','اليابان/المكسيك/مصر/الفلبين'],['السياح','تايلاند/البرتغال/الإمارات/الصين'],['للنفط','النرويج/قطر/نيجيريا/ليبيا'],['للتمر','المغرب/ليبيا/الكويت/قطر'],['للقهوة','كينيا/اليمن/كوستاريكا/غواتيمالا'],['مناطق','القصيم/جازان/الباحة'],['مدن','أبها/الخبر/حائل/نجران'],['في العالم','المكسيك/إندونيسيا/السودان/ليبيا']];
+if(DEMO[2]){
+const A=demoApi,me=DEMO[1],no=['سارة','فهد','خالد'].indexOf(me),pick=a=>a[rnd(a.length)],sec=(a,b)=>Date.now()+(a+Math.random()*(b-a))*1000;
+let hand=false,key='',at=0,pen=0,wrong=false;
 addEventListener('pointerdown',()=>{if(!hand){hand=true;parent.postMessage({demo:'hand'},'*')}},true);
-const block=t=>A.view().b?.find(b=>b[0]===t);
-const src=(g,q)=>L[g].find(x=>x.q===q);
+const block=t=>A.view().b?.find(b=>b[0]===t),src=(g,q)=>L[g].find(x=>x.q===q);
+const said=()=>block('hints')?.[1]||[];
+const fits=(c,w,h)=>HINT[c][w].some(x=>judge(h,x)===2);
+function hint(){ // المواطن يلمّح من كلمته، والدخيل يستنتج من تلميحات غيره
+ const [,card,c]=block('peek'),used=said().flatMap(x=>x[1]);let w=card;
+ if(!HINT[c])return'صعبة';
+ if(!HINT[c][card])w=mix(DAK[c]).sort((a,b)=>used.filter(h=>fits(c,b,h)).length-used.filter(h=>fits(c,a,h)).length)[0];
+ return pick(HINT[c][w].filter(h=>!used.includes(h))||[])||pick(['عندنا منه','أحبه','مشهور','قديم','يومي','مهم'].filter(h=>!used.includes(h)))}
+function accuse(){const [,card,c]=block('peek'),pk=block('pick')[2];if(!HINT[c]?.[card])return pick(pk)[0];
+ const sus=pk.map(([i,n])=>{const h=said().find(x=>x[0]===n)?.[1]||[];return[i,h.filter(x=>!fits(c,card,x)).length+Math.random()*.9]}).sort((a,b)=>b[1]-a[1]);return sus[0][0]}
+function guess(){const used=said().flatMap(x=>x[1]),o=block('pick')[2];const all=Object.assign({},...Object.values(HINT));return o.map(([i,w])=>[i,used.filter(h=>all[w]?.some(x=>judge(h,x)===2)).length+Math.random()*.5]).sort((a,b)=>b[1]-a[1])[0][0]}
 function plan(){ // [مفتاح، تأخير من، إلى، فعل، يتكرر؟]
  const v=A.view();if(!v)return;
- if(v.lob){const top=Object.entries(v.lob.votes).sort((a,b)=>b[1]-a[1])[0];return top&&!v.lob.my?['v'+top[0],1.2,2.6,()=>A.act('vote',top[0])]:null}
+ if(v.lob)return v.lob.mine&&v.ps.length>3?['ch'+v.k,3,5,()=>A.act('!pick',pick(G).id)]:null;
  const q=(block('row')||block('h')||[])[1],btn=block('btn'),pk=block('pick'),pad=block('pad'),say=block('say');
- if(pad){const d=PIC[q];return d&&pen<d.length?['pad',.5,1.1,()=>A.stroke(d[pen++]),1]:null}
+ if(pad){const d=PIC[q];return d&&pen<d.length?['pad',.6,1.3,()=>A.stroke(d[pen++]),1]:null}
  if(say){
-  if(src('top10',q)){const open=src('top10',q).r.filter((_,i)=>!block('slots')[1][i]);return['t10',6,13,()=>A.act('say',Math.random()<.75&&open.length?pick(open).split('~')[0]:pick(['اليونان','السويد','قطر','كينيا','حفر الباطن'])),1]}
-  if(src('feud',q)){const open=src('feud',q).r.filter((_,i)=>!block('slots')[1][i]);return['fd'+v.k,4,8,()=>A.act('say',Math.random()<.65&&open.length?pick(open).split('~')[0]:pick(['ما أدري','كتاب','بلكونة']))]}
-  if(src('gass',q)){const o=src('gass',q).r;return['gs'+q,4,9,()=>A.act('say',o[me==='سارة'?1:2]||'سر')]}
-  if(block('watch')){const o=L.draw.map(x=>x.q).filter(x=>!said.includes(x));return['gw',8,15,()=>{const w=pick(o.length?o:['شي']);said.push(w);A.act('say',w)},1]}
+  if(block('hints'))return['hn'+v.k,4,8,()=>A.act('say',hint())];
+  if(src('top10',q)){const open=src('top10',q).r.filter((_,i)=>!block('slots')[1][i]),n=NEAR.find(x=>q.includes(x[0]));return['t10'+q,8,18,()=>A.act('say',(Math.random()<.65&&open.length?pick(open):pick(n[1].split('/'))).split('~')[0]),1]}
+  if(src('feud',q)){const open=src('feud',q).r.filter((_,i)=>!block('slots')[1][i]);return['fd'+v.k,4,9,()=>A.act('say',Math.random()<.68&&open.length?pick(open).split('~')[0]:'ما أدري')]}
+  if(LIE[q])return['gs'+q,5,12,()=>A.act('say',LIE[q][no])];
+  if(block('watch')){const n=block('len'),fit=L.draw.map(x=>x.q).filter(w=>w.length===n?.[2]&&(!n[3]||w[0]===n[3]));return['gw'+v.k,n?.[3]?3:20,n?.[3]?12:38,()=>A.act('say',pick(fit.length?fit:['شجرة'])),1]}
   return}
  if(pk&&pk[3]==null){
-  if(pk[1]==='again'){const f=pk[2].find(o=>o[1].includes('('));return f?['ag'+v.k,1,2,()=>A.act('again',f[0])]:null}
-  if(pk[1]==='ans'){const g=src('koora',q)||src('gass',q),i=g?pk[2].find(o=>o[1]===g.r[0].split('~')[0]):null;return['an'+q,2.5,7,()=>A.act('ans',(i&&Math.random()<.5?i:pick(pk[2]))[0])]}
+  if(pk[1]==='accuse')return['ac'+v.k,5,10,()=>A.act('accuse',accuse())];
+  if(pk[1]==='guess')return['gu'+v.k,5,9,()=>A.act('guess',guess())];
+  if(pk[1]==='ans'){const g=src('koora',q)||src('gass',q),i=g?pk[2].find(o=>o[1]===g.r[0].split('~')[0]):null;return['an'+q,2.5,8,()=>A.act('ans',(i&&Math.random()<(src('koora',q)?.55:.4)?i:pick(pk[2]))[0])]}
   return['pk'+pk[1]+v.k,2,5,()=>A.act(pk[1],pick(pk[2])[0])]}
- if(btn){pen=0;said=[];return btn[1]==='ready'&&block('peek')?['bt'+v.k,20,30,()=>A.act('ready')]:['bt'+btn[1]+v.k,1.5,3.5,()=>A.act(btn[1])]}}
+ if(btn){pen=0;return['bt'+btn[1]+v.k,1.5,4,()=>A.act(btn[1])]}}
 setInterval(()=>{if(hand)return;const p=plan();if(!p){key='';return}if(p[0]!==key){key=p[0];at=sec(p[1],p[2]);return}if(Date.now()>=at){at=p[4]?sec(p[1],p[2]):Infinity;p[3]()}},250);
 }
 }
