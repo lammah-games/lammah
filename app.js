@@ -86,7 +86,7 @@ app.addEventListener('contextmenu',e=>e.target.closest('[data-peek]')&&e.prevent
 // ———— الدخول
 const reset=()=>{timers.forEach(clearInterval);timers=[];lobby?.close();mine?.close();Object.values(peers).forEach(p=>p.ch.close());for(const k in peers)delete peers[k];for(const k in waiting)delete waiting[k];E?.stop();lobby=mine=E=V=null;role=null;seqSeen=0;clockEnd=0;message('');lock?.release?.()};
 function home(err){reset();store('lammah-me',null);app.className='';document.body.style.background='';const h=location.hash.slice(1).replace(/\D/g,'');
- app.innerHTML=`<section class="join sun"><div><h1>لمّة</h1><p style="margin:4px 0 16px">١٥ لعبة جمعات، وكل واحد يلعب من جواله.</p>
+ app.innerHTML=`<section class="join sun"><div><h1>لمّة</h1><p style="margin:4px 0 16px">١٠ ألعاب جمعات، وكل واحد يلعب من جواله.</p>
  <form id="jf"><label for="nm">اسمك<input class="field" id="nm" maxlength="14" autocomplete="nickname" value="${esc(store('lammah-name')||'')}" placeholder="نورة"></label>
  <label for="cd">كود الغرفة<input class="field code" id="cd" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(h)}" placeholder="12345"></label>
  <button class="btn">ادخل الغرفة</button><button type="button" class="btn alt" data-do="open">افتح غرفة جديدة</button></form>

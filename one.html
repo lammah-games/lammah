@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>لمّة بجوال واحد</title>
-<meta name="claude:search" content="موقع فيه ١٥ لعبة جمعات بالعربي على جوال واحد، مع فرق ونقاط مشتركة: رسم وتخمين، تمثيل بدون كلام، كلمة ممنوعة، جوال على الجبهة، أسئلة، أمثال، القنبلة، مين الدخيل، وغيرها. يقدر اللاعبون يضيفون كلماتهم ويعرضون أي كلام كبير على الشاشة. ألوان قوية ورسوم كرتونية. Arabic party games hub: charades, taboo, drawing, trivia, spyfall style.">
+<meta name="claude:search" content="موقع فيه ١٠ ألعاب جمعات بالعربي على جوال واحد، مع فرق ونقاط مشتركة: رسم وتخمين، تمثيل بدون كلام، كلمة ممنوعة، جوال على الجبهة، القنبلة، مين الدخيل، وغيرها. يقدر اللاعبون يضيفون كلماتهم ويعرضون أي كلام كبير على الشاشة. ألوان قوية ورسوم كرتونية. Arabic party games hub: charades, taboo, drawing, spyfall style.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="fonts.css">
 <style>
@@ -35,7 +35,7 @@ header{padding:10px 20px 14px;display:grid;gap:10px}
 @media(min-width:1100px){#posters{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 <main id="home">
-<header><div class="top"><h1>لمّة</h1><p>١٥ لعبة جمعات بجوال واحد، يدور بينكم.</p></div>
+<header><div class="top"><h1>لمّة</h1><p>١٠ ألعاب جمعات بجوال واحد، يدور بينكم.</p></div>
 <div class="opts"><a class="full" href="#teams">الفرق والنقاط</a><a href="#board">اكتبوا على الشاشة</a><button id="rand">اختاروا لنا</button><a href="./">كل واحد بجواله</a></div>
 <div class="opts" id="cats"></div></header>
 <nav id="posters" aria-label="الألعاب"></nav></main>
@@ -187,7 +187,7 @@ const boardView=()=>`<div class="stage"><div class="col">${H('اكتبوا عل�
 const finView=()=>{const m=Math.max(...teams().map(t=>S.ts[t])),w=teams().filter(t=>S.ts[t]===m);return col(`<p>${w.length>1?'تعادل بين':'المتصدر'}</p>${H(w.map(T).join(' و'),'big pop')}${tbars()}<a class="btn" style="text-decoration:none" href="#home">لعبة ثانية</a>${btn('reset','نكمل نفس اللعبة','alt')}<button class="link" data-a="zerot">تصفير نقاط الفرق</button>`)};
 
 const ICON={back:'<path d="M9 5l7 7-7 7"/>',on:'<path d="M4 9v6h4l5 4V5L8 9zM17 9q2 3 0 6M20 6q4 6 0 12"/>',off:'<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'};
-function home(){$('cats').innerHTML=['الكل','رسم','تمثيل','أسئلة','خداع','توتر'].map(k=>`<button data-k="${k}" aria-pressed="${S.flt===k}">${k}</button>`).join('');$('posters').innerHTML=G.filter(g=>S.flt==='الكل'||g.k===S.flt).map(g=>`<a class="poster ${g.c}" href="#${g.id}"><h2>${g.h}</h2><p>${g.t}</p>${art(g.id)}</a>`).join('')}
+function home(){$('cats').innerHTML=['الكل','رسم','تمثيل','خداع','توتر'].map(k=>`<button data-k="${k}" aria-pressed="${S.flt===k}">${k}</button>`).join('');$('posters').innerHTML=G.filter(g=>S.flt==='الكل'||g.k===S.flt).map(g=>`<a class="poster ${g.c}" href="#${g.id}"><h2>${g.h}</h2><p>${g.t}</p>${art(g.id)}</a>`).join('')}
 function render(focus){clearTimeout(timer);const g=game(),h=location.hash,s=S.g,on=g||h==='#teams'||h==='#board';$('home').hidden=on;$('game').hidden=!on;
  if(!on){$('game').innerHTML='';document.body.style.background='';home();return}
  $('game').className=!g?(h==='#board'?S.bc:'milk'):g.id==='bomb'&&s.p==='boom'?'sun':g.c;
