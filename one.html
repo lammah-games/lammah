@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>لمّة بجوال واحد</title>
-<meta name="claude:search" content="موقع فيه ألعاب جمعات بالعربي على جوال واحد، مع فرق ونقاط مشتركة: رسم وتخمين، تمثيل بدون كلام، كلمة ممنوعة، جوال على الجبهة، القنبلة، مين الدخيل، وغيرها. يقدر اللاعبون يضيفون كلماتهم ويعرضون أي كلام كبير على الشاشة. ألوان قوية ورسوم كرتونية. Arabic party games hub: charades, taboo, drawing, spyfall style.">
+<meta name="claude:search" content="موقع فيه ألعاب جمعات بالعربي على جوال واحد، مع فرق ونقاط مشتركة: رسم وتخمين، تمثيل بدون كلام، كلمة ممنوعة، جوال على الجبهة، القنبلة، مين المندس، وغيرها. يقدر اللاعبون يضيفون كلماتهم ويعرضون أي كلام كبير على الشاشة. ألوان قوية ورسوم كرتونية. Arabic party games hub: charades, taboo, drawing, spyfall style.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="fonts.css">
 <style>
@@ -176,11 +176,11 @@ bomb(g,b){
  return col(`${H('الانفجارات','')}<p>الأقل انفجارات هو الفايز.</p>${bars(all(),N,S.sb,-1)}${btn('go','جولة ثانية')}${btn('reset','تغيير اللاعبين','alt')}<button class="link" data-a="zero" data-v="sb">تصفير النتائج</button>`)},
 dakheel(g,d){const c=esc(d.cat);
  if(d.p==='pass')return pass(d.i,'dshow','اعرض كلمتي');
- if(d.p==='card')return col(d.i===d.imp?`<p>الفئة: ${c}</p>${H('أنت الدخيل')}<p>مثّل أنك تعرف الكلمة، وحاول تكتشفها من كلامهم.</p>${btn('dnext','فهمت، أخفها')}`:`<p>الفئة: ${c}</p>${H(esc(d.w))}<p>واحد فيكم ما يعرف هالكلمة. لا تفضحها.</p>${btn('dnext','حفظتها، أخفها')}`);
+ if(d.p==='card')return col(d.i===d.imp?`<p>الفئة: ${c}</p>${H('أنت المندس')}<p>مثّل أنك تعرف الكلمة، وحاول تكتشفها من كلامهم.</p>${btn('dnext','فهمت، أخفها')}`:`<p>الفئة: ${c}</p>${H(esc(d.w))}<p>واحد فيكم ما يعرف هالكلمة. لا تفضحها.</p>${btn('dnext','حفظتها، أخفها')}`);
  if(d.p==='talk')return col(`<p>الفئة: ${c}. أول سؤال من عند ${N(d.first)}.</p>${H('اسألوا بعض','')}<div class="big" id="clk" role="timer"></div><p>كل واحد يسأل اللي بعده سؤال عن الكلمة، بدون ما يفضحها.</p>${btn('dvote','جاهزين للتصويت')}`);
  if(d.p==='vote')return col(`${H('مين تتهمون؟','')}<p>اتفقوا على اسم واحد.</p><div class="pick">${all().map(i=>btn('dacc',N(i),'',i)).join('')}</div>`);
- if(d.p==='guess')return col(`<p>كشفتوه! الدخيل هو</p>${H(N(d.imp),'big pop')}<p>باقي له فرصة: وش كانت الكلمة؟</p><div class="pick">${d.o.map((w,k)=>btn('dguess',esc(w),'',k)).join('')}</div>`);
- return col(`<p>${esc(d.msg)}</p>${H(N(d.imp),'big pop')}<p>كان الدخيل، والكلمة «${esc(d.w)}».</p>${bars(all(),N,S.sd,1)}${btn('go','جولة ثانية')}${btn('reset','تغيير اللاعبين أو الفئة','alt')}<button class="link" data-a="zero" data-v="sd">تصفير النتائج</button>`)}
+ if(d.p==='guess')return col(`<p>كشفتوه! المندس هو</p>${H(N(d.imp),'big pop')}<p>باقي له فرصة: وش كانت الكلمة؟</p><div class="pick">${d.o.map((w,k)=>btn('dguess',esc(w),'',k)).join('')}</div>`);
+ return col(`<p>${esc(d.msg)}</p>${H(N(d.imp),'big pop')}<p>كان المندس، والكلمة «${esc(d.w)}».</p>${bars(all(),N,S.sd,1)}${btn('go','جولة ثانية')}${btn('reset','تغيير اللاعبين أو الفئة','alt')}<button class="link" data-a="zero" data-v="sd">تصفير النتائج</button>`)}
 };
 const teamsView=()=>`<div class="stage"><div class="col">${H('الفرق والنقاط','')}${tbars()}<fieldset><legend>كم فريق؟</legend>${opts('tc',[['2','فريقين'],['3','ثلاثة'],['4','أربعة']],String(S.tc))}</fieldset><fieldset><legend>أسماء الفرق</legend><div class="names">${teams().map(t=>`<label><input id="t${t}" data-t="${t}" maxlength="18" autocomplete="off" aria-label="اسم الفريق ${n(t+1)}" placeholder="${TN[t]}" value="${esc(S.tn[t])}"></label>`).join('')}</div></fieldset>${names()}<div id="dist" aria-live="polite">${dist()}</div>${btn('shuf','وزعوا اللاعبين عشوائي')}<button class="link" data-a="zerot">تصفير نقاط الفرق</button></div></div>`;
 const boardView=()=>`<div class="stage"><div class="col">${H('اكتبوا على الشاشة','')}<p>أي كلام ينعرض بأكبر حجم: سؤال، اسم الفايز، أو رسالة للجالسين بعيد. لفوا الجوال بالعرض عشان يكبر أكثر.</p><textarea id="bt" data-b="1" maxlength="300" aria-label="الكلام" placeholder="مبروك للفايزين">${esc(S.bt)}</textarea><fieldset><legend>اللون</legend>${opts('bc',[['red','أحمر'],['sun','أصفر'],['teal','أخضر بحري'],['plum','عنابي'],['pink','وردي'],['milk','كريمي']],S.bc)}</fieldset>${btn('bshow','اعرضوه')}</div></div>${S.g.show?`<button id="show" class="${S.bc}" data-a="bhide" aria-label="إغلاق العرض"><span class="big">${esc(S.bt.trim()||'مبروك للفايزين')}</span></button>`:''}`;
