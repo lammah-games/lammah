@@ -16,7 +16,7 @@ const NEED={trivia:2,koora:2,top10:3,feud:3};
 const parseMine=(g,text)=>(text||'').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>line(s.replace(/،/g,g.need?'/':'،'))).filter(o=>o.q&&(!g.need||o.r.length>=(NEED[g.id]||1))&&(!g.num||!isNaN(toNum(o.r[0])))&&(g.id!=='scramble'||(o.q.length>3&&!/\s/.test(o.q)))).map(o=>({q:o.q.slice(0,120),r:o.r.slice(0,10).map(x=>x.slice(0,60))}));
 
 function Engine(io,saved){
- const R=saved||{code:io.code,tk:{},ban:[],ps:[],n:0,kk:{},sk:{},rd:{},seen:{},cfg:{},ch:null,rn:0,rt:0,fin:null,te:0,teams:false,tc:2,ts:[0,0,0,0],g:null,st:null,k:0,used:{},cus:{},msg:null};
+ const R=saved||{code:io.code,tk:{},ban:[],ps:[],n:0,kk:{},sk:{},rd:{},out:{},seen:{},cfg:{},ch:null,rn:0,rt:0,fin:null,te:0,teams:false,tc:2,ts:[0,0,0,0],g:null,st:null,k:0,used:{},cus:{},msg:null};
  let timer,s=R.st;
  const now=()=>Date.now();
  const P=id=>R.ps.find(p=>p.id===id),nm=id=>P(id)?.n||'لاعب طلع',on=id=>!!P(id)?.on;
@@ -29,7 +29,7 @@ function Engine(io,saved){
  // نهاية جولة: تطلع النتيجة ثواني، ثم الجولة اللي بعدها لحالها، وبعد آخر جولة منصة الفوز
  const finish=(...b)=>{s.res=b;delete s.boom;delete s.mark;R.sk={};R.rd={};if(s.g==='koora'||s.g==='gass')return podium();R.te=now()+12000*(io.slow||1);enter('res',0)};
  const podium=()=>{const rows=board().map(x=>x.slice(0,2)),top=rows[0]?.[1]||0;let win=[];
-  if(top>0){if(R.teams){const t=Array.from({length:R.tc},(_,i)=>i).filter(i=>R.ts[i]===top);win=t.map(i=>`الفريق ${TEAMS[i]}`);players().forEach(p=>t.includes(p.t)&&p.w++)}else{const w=players().filter(p=>p.s===top);w.forEach(p=>p.w++);win=w.map(p=>p.n)}}
+  if(top>0){if(R.teams){const t=Array.from({length:R.tc},(_,i)=>i).filter(i=>R.ts[i]===top);win=t.map(i=>`الفريق ${TEAMS[i]}`);players().forEach(p=>t.includes(p.t)&&p.w++)}else{const w=players().filter(p=>p.s===top&&!R.out[p.id]);w.forEach(p=>p.w++);win=w.map(p=>p.n)}}
   R.fin={g:R.g,rows,win};s=R.st=null;R.k++;R.rd={};R.sk={};wait(20)};
  const draw=(key,l)=>{let u=(R.used[key]||[]).filter(i=>i<l.length);if(u.length>=l.length)u=l.length>1?u.slice(-1):[];const left=l.map((_,i)=>i).filter(i=>!u.includes(i)),i=left[rnd(left.length)];R.used[key]=[...u,i];return l[i]};
  const mine=id=>parseMine(gameOf(id),Object.values(R.cus[id]||{}).join('\n'));
@@ -243,14 +243,14 @@ function Engine(io,saved){
    time(){if(s.p==='card')return enter('q',150);const ids=Object.keys(s.a),ok=ids.filter(i=>s.a[i]===s.lie);ok.forEach(i=>give(i,1));if(ids.length>ok.length)give(s.x,ids.length-ok.length);finish(['p',`سالفة ${nm(s.x)} طلعت`],['big',s.lie?'كذب!':'صدق!'],['p',ok.length?`كشفوها: ${list(ok)}`:'محد كشفها!'])}}
  };
  const game=()=>GAMES[s.g];
- const board=()=>R.teams?Array.from({length:R.tc},(_,t)=>[`الفريق ${TEAMS[t]}`,R.ts[t],s?Object.entries(s.d).reduce((a,[i,x])=>a+(team(i)===t&&P(i)?x:0),s.td?.[t]||0):0]).sort((a,b)=>b[1]-a[1]):players().map(p=>[p.n,p.s,s?.d[p.id]||0]).sort((a,b)=>b[1]-a[1]);
+ const board=()=>R.teams?Array.from({length:R.tc},(_,t)=>[`الفريق ${TEAMS[t]}`,R.ts[t],s?Object.entries(s.d).reduce((a,[i,x])=>a+(team(i)===t&&P(i)?x:0),s.td?.[t]||0):0]).sort((a,b)=>b[1]-a[1]):players().filter(p=>!R.out[p.id]).map(p=>[p.n,p.s,s?.d[p.id]||0]).sort((a,b)=>b[1]-a[1]);
 
  // ———— سير الغرفة. الكل سواء: اختيار اللعبة بالدور، والتخطي والإخراج بالأغلبية
  // الأفعال العامة تبدأ بـ «!» عشان ما تتعارض مع أفعال الألعاب
- const live=()=>players().filter(p=>p.on),most=n=>Math.floor(n/2)+1,cnt=m=>Object.keys(m).filter(on).length;
+ const live=()=>players().filter(p=>p.on&&!R.out[p.id]),most=n=>Math.floor(n/2)+1,cnt=m=>Object.keys(m).filter(on).length;
  const wait=sec=>{R.te=sec?now()+sec*1000*(io.slow||1):0;arm()};
  const chooser=()=>{const l=live();if(!l.length){R.ch=null;return}const m=Math.min(...l.map(p=>p.cn||0));R.ch=l.find(p=>(p.cn||0)===m).id};
- const lobby=()=>{s=R.st=null;R.g=null;R.fin=null;R.teams=false;R.by=null;R.k++;R.sk={};R.rd={};R.kk={};chooser();wait(R.played?40:0)};
+ const lobby=()=>{s=R.st=null;R.g=null;R.fin=null;R.teams=false;R.by=null;R.k++;R.sk={};R.rd={};R.kk={};R.out={};chooser();wait(R.played?40:0)};
  const sets=id=>SETS[id]?.()||[];
  const opt=(k,id=s.g)=>{const o=sets(id).find(x=>x[0]===k);return R.cfg[id]?.[k]??o?.[3]};
  const rounds=(id,n)=>id==='draw'?Math.min(16,n*opt('r',id)):id==='koora'||id==='gass'?1:opt('r',id)||3;
@@ -258,7 +258,7 @@ function Engine(io,saved){
  const holes=()=>Array.from({length:R.tc},(_,t)=>t).some(t=>!live().some(p=>p.t===t));
  const useTeams=()=>{const n=opt('teams',R.g)||1,tc=R.tc;R.teams=n>1;if(R.teams){R.tc=n;if(tc!==n||!R.split||players().some(p=>p.t>=n)){spread();R.split=true}}};
  const pickGame=id=>{s=R.st=null;R.fin=null;R.g=id;R.k++;R.rd={};R.sk={};const c=P(R.ch);R.by=R.ch;if(c)c.cn=(c.cn||0)+1;const old=R.seen[id];R.seen[id]=1;R.played=true;R.rn=0;R.old=!!old;useTeams();wait(90)};
- const begin=()=>{const id=R.g,ps=players().map(p=>p.id);if(!id||live().length<minOf(id)){lobby();return false}
+ const begin=()=>{const id=R.g,ps=players().filter(p=>!R.out[p.id]).map(p=>p.id);if(!id||live().length<minOf(id)){lobby();return false}
   if(!R.rn){players().forEach(p=>{p.s=0;p.c=0});R.ts=[0,0,0,0];R.tp={};R.rt=rounds(id,ps.length);if(R.teams&&holes())spread()}
   R.rn++;R.te=0;R.sk={};R.rd={};s=R.st={g:id,ps,d:{}};GAMES[id].start();return true};
  const late=()=>{if(s?.p==='res')R.rn<R.rt?begin():podium();else if(R.fin)lobby();else if(R.g)begin();
@@ -274,16 +274,27 @@ function Engine(io,saved){
   '!team'(p,v){if(s||!R.g||!R.teams||!(+v>=0&&+v<R.tc))return;p.t=+v},
   '!mix'(p){if(s||!R.g||!R.teams||p.id!==R.by)return;spread()},
   '!ready'(p){if(!s||s.p==='res')R.rd[p.id]=1},
+  '!out'(p){if(R.out[p.id]||R.fin||!R.g)return;R.out[p.id]=1;delete R.sk[p.id];delete R.rd[p.id];pullOut(p.id)},
+  '!in'(p){if(!R.out[p.id])return;delete R.out[p.id];joinMid(p.id)},
   '!skip'(p){if(s&&s.p!=='res'){if(R.sk[p.id])delete R.sk[p.id];else R.sk[p.id]=1}},
   '!kick'(p,v){if(!P(v)||v===p.id)return;const m=R.kk[v]??={};if(m[p.id])delete m[p.id];else m[p.id]=1;if(Object.keys(m).filter(i=>on(i)&&i!==v).length>=kickNeed()){delete R.kk[v];R.ban.push(R.tk[v]);io.kick?.(v);drop(v)}else if(!Object.keys(m).length)delete R.kk[v]},
   '!cus'(p,v){const g=gameOf(v?.g);if(!g)return;(R.cus[g.id]??={})[p.id]=String(v.t||'').slice(0,3000);if(!R.cus[g.id][p.id].trim())delete R.cus[g.id][p.id]},
   '!msg'(p,v){const t=String(v||'').trim().slice(0,120);if(!t||now()-(p.mt||0)<15000)return;p.mt=now();R.msg={i:now(),n:p.n,t};setTimeout(()=>{if(R.msg&&now()-R.msg.i>8500){R.msg=null;push()}},9000)}};
- function drop(id){R.ps=R.ps.filter(p=>p.id!==id);delete R.tk[id];delete last[id];delete R.kk[id];for(const m of[R.sk,R.rd,...Object.values(R.kk)])delete m[id];
-  if(s&&s.p!=='res'){if(!s.ps.some(P)){lobby();return}if(id===s.x||id===s.imp)finish(['h','اللاعب طلع من الغرفة'],['p','نكمل بالجولة اللي بعدها.']);else{for(const k of['ps','gs'])if(s[k])s[k]=s[k].filter(i=>i!==id);if(id===s.help)s.help=s.gs.find(on);if(id===s.judge)s.judge=null;game().check?.()}}
+ // لاعب ما عاد يلعب الجولة: طلع من الغرفة أو من اللعبة بس
+ function pullOut(id){
+  if(s&&s.p!=='res'){const x=id===s.x||id===s.imp;for(const k of['ps','gs'])if(s[k])s[k]=s[k].filter(i=>i!==id);
+   if(s.ps.length<minOf(s.g))return lobby();
+   if(x)finish(['h','اللاعب طلع من اللعبة'],['p','نكمل بالجولة اللي بعدها.']);else{if(id===s.help)s.help=s.gs.find(on);if(id===s.judge)s.judge=null;if(id===s.cur&&s.g==='feud')game().turn();else if(id===s.cur&&s.g==='dakheel'&&s.p==='hint')game().turn();else game().check?.()}}
+  else if((s||(R.g&&!R.fin))&&live().length<minOf(R.g))return lobby();
   settle()}
+ function drop(id){R.ps=R.ps.filter(p=>p.id!==id);delete R.tk[id];delete last[id];delete R.kk[id];for(const m of[R.sk,R.rd,R.out,...Object.values(R.kk)])delete m[id];pullOut(id)}
+ const MID=['koora','gass','top10','feud','draw'];
+ const joinMid=id=>{if(s&&s.p!=='res'&&MID.includes(s.g)&&!s.ps.includes(id)){s.ps.push(id);s.gs?.push(id)}};
  function view(id){
   const p=P(id),pid=p&&!p.scr?id:null,n=live().length,b={k:R.k,me:pid,msg:R.msg,code:R.code,c:'milk',end:0,ps:players().map(x=>({id:x.id,n:x.n,w:x.w,on:x.on}))};
   const go=t=>pid&&!R.rd[pid]?[['btn','!ready',t]]:pid?[['p',`ننتظر: ${list(live().filter(x=>!R.rd[x.id]).map(x=>x.id))}`]]:[];
+  b.outs=Object.keys(R.out).length;
+  if(pid&&R.out[pid]){b.out=true;b.b=[['h','طلعت من اللعبة'],['p',`أنت باقي في الغرفة، والبقية يلعبون ${gameOf(R.g).h}. إذا خلصوا تختارون لعبة جديدة مع بعض.`],['btn','!in','ارجع العب معهم'],...(R.fin?[['score',R.fin.rows]]:R.rn?[['score',board().map(x=>x.slice(0,2))]]:[])];return b}
   if(s){const res=s.p==='res',g=gameOf(s.g);b.c=game().col?.()||g.c;b.end=res?R.te:s.end;b.t=[g.h,R.rt>1?`جولة ${num(R.rn)} من ${num(R.rt)}`:''];
    b.b=res?[...s.res,['score',board()],...go(R.rn<R.rt?'الجولة اللي بعدها':'شوفوا الفايز')]:game().view(pid,s.ps.includes(pid));
    if(pid&&!s.ps.includes(pid)&&!res)b.b.push(['p','بتدخل معهم من الجولة الجاية.'])}
@@ -303,7 +314,7 @@ function Engine(io,saved){
  const minOf=id=>MIN[id]||1;
  const api={R,view,push,minOf,mine,board,players,seq:id=>seq[id]||0,
   join(tk,name,scr){if(R.ban.includes(tk))return null;const id=Object.keys(R.tk).find(i=>R.tk[i]===tk);return api.add(id||`p${++R.n}`,name,scr,tk)},
-  add(id,name,scr,tk){let p=P(id);name=String(name||'').trim().slice(0,14);if(p){p.on=true;if(name)p.n=name}else{if(R.ps.length>=20)return null;R.tk[id]=tk||id;const c=[0,0,0,0];players().forEach(x=>c[x.t]++);const t=c.slice(0,R.tc).indexOf(Math.min(...c.slice(0,R.tc)));p={id,n:name||'لاعب',t,s:0,w:0,cn:Math.max(0,...players().map(x=>x.cn||0)),on:true,scr:!!scr,c:Math.min(...players().map(x=>x.c||0),99)%99};R.ps.push(p);if(!R.ch&&!p.scr)R.ch=id;if(s&&s.p!=='res'&&!p.scr&&['koora','gass','top10','feud','draw'].includes(s.g)){s.ps.push(id);s.gs?.push(id)}}push();return p},
+  add(id,name,scr,tk){let p=P(id);name=String(name||'').trim().slice(0,14);if(p){p.on=true;if(name)p.n=name}else{if(R.ps.length>=20)return null;R.tk[id]=tk||id;const c=[0,0,0,0];players().forEach(x=>c[x.t]++);const t=c.slice(0,R.tc).indexOf(Math.min(...c.slice(0,R.tc)));p={id,n:name||'لاعب',t,s:0,w:0,cn:Math.max(0,...players().map(x=>x.cn||0)),on:true,scr:!!scr,c:Math.min(...players().map(x=>x.c||0),99)%99};R.ps.push(p);if(!R.ch&&!p.scr)R.ch=id;if(!p.scr)joinMid(id)}push();return p},
   drop(id){if(P(id)){drop(id);push()}},
   online(id,x){const p=P(id);if(!p||p.on===x)return;p.on=x;if(!x){if(s&&s.p!=='res')game().check?.();settle()}push()},
   act(id,k,a,v){const p=P(id);if(!p||p.scr)return;if(Object.hasOwn(ALL,a)){ALL[a](p,v);if(P(id))settle();push();return}if(!s||s.p==='res'||k!==R.k||!s.ps.includes(id))return;game().act(id,a,v);push()},

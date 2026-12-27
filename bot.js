@@ -47,6 +47,8 @@ function accuse(){const [,card,c]=block('peek'),pk=block('pick')[2];if(!HINT[c]?
 function guess(){const used=said().flatMap(x=>x[1]),o=block('pick')[2];const all=Object.assign({},...Object.values(HINT));return o.map(([i,w])=>[i,used.filter(h=>all[w]?.some(x=>judge(h,x)===2)).length+Math.random()*.5]).sort((a,b)=>b[1]-a[1])[0][0]}
 function plan(){ // [مفتاح، تأخير من، إلى، فعل، يتكرر؟]
  const v=A.view();if(!v)return;
+ if(v.out)return v.outs?null:['in',1,2,()=>A.act('!in')];
+ if(v.outs&&v.t)return['out',1.2,2.6,()=>A.act('!out')]; // نورة طلعت من اللعبة، فالكمبيوتر يلحقها عشان ترجعون للألعاب
  if(v.lob)return v.lob.mine&&v.ps.length>1?['ch'+v.k,3,5,()=>A.act('!pick',pick(G).id)]:null;
  const q=(block('row')||block('h')||[])[1],btn=block('btn'),pk=block('pick'),pad=block('pad'),say=block('say');
  if(pad){const d=PIC[q];return d&&pen<d.length?['pad',.6,1.3,()=>A.stroke(d[pen++]),1]:null}
