@@ -7,30 +7,34 @@
 <style>
 :root{color-scheme:light}*{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#2a1210;color:#fff6e6;font:400 16px/1.5 "Readex Pro",Tahoma,sans-serif;display:flex;flex-direction:column}
-p{margin:0;padding:8px 14px 0;font-size:14px}
-nav{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;scrollbar-width:none}nav button{flex:1 0 76px}#top{display:flex;align-items:center;gap:8px;padding:8px 12px 0}#top p{flex:1;padding:0}#top button{flex:none;width:44px;font-size:22px;line-height:1}#top button:disabled{opacity:.4}#top b{min-width:1.2em;text-align:center}
-nav .t0{background:#cc2d1c;border-color:#cc2d1c}nav .t1{background:#1763c6;border-color:#1763c6}nav .t2{background:#ffc42b;border-color:#ffc42b;color:#2a1210}nav .t3{background:#1b7339;border-color:#1b7339}
-button{font:inherit;color:inherit;min-height:46px;border:2px solid #fff6e6;border-radius:12px;background:none;cursor:pointer;padding:2px 4px;position:relative}
-button[aria-selected=true]{background:#fff6e6;color:#2a1210;font-weight:600}nav button[aria-selected=true][class*=t]:not(.turn),nav .t0[aria-selected=true],nav .t1[aria-selected=true],nav .t2[aria-selected=true],nav .t3[aria-selected=true]{border-color:#fff6e6;box-shadow:inset 0 0 0 2px #fff6e6}nav .t0[aria-selected=true]{background:#cc2d1c;color:#fff}nav .t1[aria-selected=true]{background:#1763c6;color:#fff}
-button.turn::after{content:"";position:absolute;inset-block-start:-5px;inset-inline-start:-4px;width:16px;height:16px;border-radius:50%;background:#ffc42b;border:2px solid #2a1210}
-[hidden]{display:none!important}:focus-visible{outline:3px solid #ffc42b;outline-offset:2px}
-#f{flex:1;position:relative}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:0;background:#fff6e6}iframe.on{z-index:1}
+body{margin:0;background:#17131f;color:#fff;font:500 15px/1.4 Rubik,Tahoma,sans-serif;display:flex;flex-direction:column}
+#top{display:flex;align-items:center;gap:8px;padding:8px 12px 0}#top p{flex:1;margin:0;font-size:13px}#top b{min-width:1.2em;text-align:center;font-weight:900;font-size:18px}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+#top button{width:44px;height:44px;border-radius:14px;background:#3a3348;font-size:24px;font-weight:700;line-height:1;flex:none}#top button:disabled{opacity:.4}
+nav{display:flex;gap:4px;padding:6px 8px 0;overflow-x:auto;scrollbar-width:none}
+nav button{flex:1 0 74px;position:relative;display:grid;justify-items:center;gap:1px;padding:5px 4px 6px;border-radius:16px 16px 0 0;background:#2a2436;font-weight:700;font-size:14px;min-height:60px}
+nav svg{width:32px;height:32px}.l{fill:none;stroke:#17131f;stroke-width:6;stroke-linecap:round}
+nav .t0{background:#8d1717}nav .t1{background:#123f9e}nav .t2{background:#8a6d00}nav .t3{background:#0a5a32}
+nav button[aria-selected=true]{background:#fff;color:#17131f}nav .t0[aria-selected=true]{background:#d8201f;color:#fff}nav .t1[aria-selected=true]{background:#1559e8;color:#fff}nav .t2[aria-selected=true]{background:#ffd21a}nav .t3[aria-selected=true]{background:#0a7d43;color:#fff}
+nav .turn::after{content:"";position:absolute;inset-block-start:5px;inset-inline-start:calc(50% - 26px);width:15px;height:15px;border-radius:50%;background:#c8ff2e;border:3px solid #17131f}
+[hidden]{display:none!important}:focus-visible{outline:3px solid #ff3b7f;outline-offset:-3px}
+#f{flex:1;position:relative}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:0;background:#2a2fe0}iframe.on{z-index:1}
 </style></head><body>
-<div id="top"><p id="t">أنت نورة، والباقين كمبيوتر. افتح شاشتهم تشوف وش طالع لهم.</p><button id="less" aria-label="نقّص لاعب">−</button><b id="cnt" aria-label="عدد اللاعبين">٤</b><button id="plus" aria-label="زوّد لاعب">+</button></div>
+<div id="top"><p id="t">أنت نورة، والباقين كمبيوتر. اضغط عليهم تشوف شاشاتهم.</p><button id="less" aria-label="نقّص لاعب">−</button><b id="cnt" aria-label="عدد اللاعبين">٤</b><button id="plus" aria-label="زوّد لاعب">+</button></div>
 <nav role="tablist" id="n"></nav><div id="f"></div>
+<script src="data.js"></script><script src="icons.js"></script>
 <script>
 {
 const n=document.getElementById('n'),f=document.getElementById('f'),L=[['نورة','نورة'],['سارة','سارة'],['فهد','فهد'],['خالد','خالد'],['ريم','ريم'],['سعود','سعود'],['لمى','لمى'],['ناصر','ناصر']],fr=[],bt=[];let at=0;
 const pick=i=>{at=i;fr.forEach((x,j)=>{x.classList.toggle('on',i===j);x.inert=i!==j;x.contentWindow?.postMessage({demo:'active',on:i===j},'*')});bt.forEach((b,j)=>b.setAttribute('aria-selected',i===j))};
-L.forEach(([,t],i)=>{const b=document.createElement('button');b.role='tab';b.textContent=t;b.onclick=()=>pick(i);n.append(b);bt.push(b);b.hidden=i>3});let codeNow='';
+L.forEach(([,t],i)=>{const b=document.createElement('button');b.role='tab';b.innerHTML=`${avatar(i)}<span>${t}</span>`;b.onclick=()=>pick(i);n.append(b);bt.push(b);b.hidden=i>3});let codeNow='';
 const count=()=>fr.filter(Boolean).length,upd=()=>{const c=count();document.getElementById('cnt').textContent=c.toLocaleString('ar-EG');plus.disabled=c>=8;less.disabled=c<=2};
 plus.onclick=()=>{const k=fr.length;if(k<8&&codeNow){bt[k].hidden=false;add(k,codeNow);upd()}};
 less.onclick=()=>{const k=fr.length-1,x=fr[k];if(k<2||x.out)return;x.out=1;x.contentWindow.postMessage({demo:'bye'},'*');if(at===k)pick(0);bt[k].hidden=true;setTimeout(()=>{fr.splice(k,1);bt[k].className='';x.remove();upd()},400)};
 const add=(i,code)=>{const x=document.createElement('iframe');x.name=`demo:${L[i][0]}${code?':'+code:''}`;x.title=L[i][1];x.className=i===at?'on':'';x.inert=i!==at;x.src='index.html';f.append(x);fr[i]=x;x.onload=()=>x.contentWindow.postMessage({demo:'active',on:i===at},'*')};
 addEventListener('message',e=>{const i=fr.findIndex(x=>x.contentWindow===e.source),d=e.data;if(i<0||!d)return;
  if(d.demo==='code'){codeNow=d.code;if(fr.length===1)for(let k=1;k<4;k++)add(k,d.code);upd()}
- else if(d.demo==='turn'){bt[i].className=(d.on?'turn ':'')+(d.team>=0?'t'+d.team:'')}
+ else if(d.demo==='turn'){bt[i].className=(d.on?'turn ':'')+(d.team>=0?'t'+d.team:'');if(d.me&&bt[i]._m!==d.me){bt[i]._m=d.me;bt[i].firstChild.outerHTML=avatar(parseInt(d.me.slice(1))-1)}}
  else if(d.t)fr.forEach((x,j)=>j!==i&&x.contentWindow.postMessage(d,'*'))});
 add(0);pick(0);
 setInterval(()=>fr.forEach(x=>x.contentWindow?.postMessage({demo:'tick'},'*')),100);

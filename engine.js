@@ -200,7 +200,7 @@ function Engine(io,saved){
    card(p){return['peek',p===s.imp?'أنت المندس':s.w,s.c]},
    hints(n){return['hints',s.or.filter(P).map(i=>[nm(i),s.h.filter(x=>x.by===i&&(n==null||x.n===n)).map(x=>x.t)])]},
    view(p,inn){const me=p===s.imp;
-    if(s.p==='card')return inn&&!(p in s.ok)?[['clk'],['p',`الفئة: ${s.c}`],['big',me?'أنت المندس':s.w],['p',me?'الباقين يعرفون الكلمة وأنت لا. سوّ نفسك تعرفها.':'واحد منكم ما يعرف الكلمة. لا تفضحها.'],['btn','ok','فهمت']]:[['clk'],['art','dakheel'],['h','الكل يشوف كلمته'],left(pending(s.ps,s.ok))];
+    if(s.p==='card')return inn&&!(p in s.ok)?[['clk'],['p',`الفئة: ${s.c}`],['secret',me?'أنت المندس':s.w,me],['p',me?'الباقين يعرفون الكلمة وأنت لا. سوّ نفسك تعرفها.':'واحد منكم ما يعرف الكلمة. لا تفضحها.'],['btn','ok','فهمت']]:[['clk'],['art','dakheel'],['h','الكل يشوف كلمته'],left(pending(s.ps,s.ok))];
     const head=['p',`السؤال ${num(s.n+1)} من ${num(this.laps())}`];
     if(s.p==='hint')return[head,['clk'],['h',s.qs[s.n]],...(inn&&!(p in s.a)?[['p',me?'ما تعرف الكلمة، فاكتب جواب يمشي عليهم.':'جاوب عن الكلمة، بس لا توضحها للمندس.'],['say','جوابك'],...fbk(p)]:[...(p in s.a?[['p',`جوابك: ${s.a[p]}`],['p','الأجوبة تنكشف إذا جاوبوا كلهم.']]:[]),left(pending(s.ps,s.a))]),...(inn?[this.card(p)]:[]),...(s.n?[['p','أجوبة السؤال اللي قبل'],this.hints(s.n-1)]:[])];
     if(s.p==='rev')return[head,['clk'],['h',s.qs[s.n]],this.hints(s.n),...(inn?[...(p in s.ok?[left(pending(s.ps,s.ok))]:[['btn','ok',s.n+1<this.laps()?'السؤال اللي بعده':'نصوّت']]),this.card(p)]:[])];
@@ -258,7 +258,7 @@ function Engine(io,saved){
  const chooser=()=>{const l=live();if(!l.length){R.ch=null;return}const m=Math.min(...l.map(p=>p.cn||0));R.ch=l.find(p=>(p.cn||0)===m).id};
  const lobby=()=>{s=R.st=null;R.g=null;R.fin=null;R.teams=false;R.by=null;R.k++;R.sk={};R.rd={};R.kk={};R.out={};chooser();wait(R.played?40:0)};
  const sets=id=>SETS[id]?.()||[];
- const opt=(k,id=s.g)=>{if(k==='r')return FIX;const o=sets(id).find(x=>x[0]===k);return R.cfg[id]?.[k]??o?.[3]};
+ const opt=(k,id=s.g)=>{if(k==='r')return FIX;const o=sets(id).find(x=>x[0]===k);const v=R.cfg[id]?.[k];return o?.[2].some(x=>x[0]===v)?v:o?.[3]};
  // عدد الجولات ينحسب من اللاعبين والفرق، ومو من الإعدادات. big = أكبر فريق
  const big=()=>Math.max(1,...Array.from({length:R.tc},(_,t)=>players().filter(p=>p.t===t&&!R.out[p.id]).length));
  const each=n=>n>10?1:2; // رسمات كل واحد
@@ -338,10 +338,10 @@ const TM=['teams','كيف نلعب؟',[[1,'كل واحد لحاله'],[2,'فري
 // الألعاب اللي يلعبها الكل بنفس الوقت: هاتريك وسقها عليهم وتوب ١٠. الباقي في rounds()
 const FIX=10;
 const SETS={
- draw:()=>[TM,['x','محاولات التخمين',[[3,'٣ لكل واحد'],[5,'٥'],[8,'٨']],5],['t','وقت الرسم',[[50,'٥٠ ثانية'],[80,'٨٠'],[120,'١٢٠']],80],['hint','المساعدة',[[1,'أول حرف بنص الوقت'],[0,'بدون']],1]],
+ draw:()=>[TM,['x','محاولات التخمين',[[3,'٣ لكل واحد'],[5,'٥']],5],['t','وقت الرسم',[[50,'٥٠ ثانية'],[80,'٨٠'],[120,'١٢٠']],80],['hint','المساعدة',[[1,'أول حرف بنص الوقت'],[0,'بدون']],1]],
  dakheel:()=>[['laps','الأسئلة قبل التصويت',[[1,'سؤال'],[2,'سؤالين'],[3,'٣'],[4,'٤']],2],['cat','الفئة',['عشوائي',...CATS].map(c=>[c,c]),'عشوائي'],['t','وقت الجواب',[[25,'٢٥ ثانية'],[45,'٤٥'],[70,'٧٠']],45]],
  koora:()=>[TM,['t','وقت السؤال',[[10,'١٠ ثواني'],[15,'١٥'],[25,'٢٥']],15]],
- top10:()=>[TM,['x','الغلطات المسموحة',[[3,'٣ لكل واحد'],[5,'٥'],[8,'٨']],5],['t','وقت القائمة',[[60,'دقيقة'],[80,'٨٠ ثانية'],[120,'دقيقتين']],80]],
+ top10:()=>[TM,['x','الغلطات المسموحة',[[3,'٣ لكل واحد'],[5,'٥']],5],['t','وقت القائمة',[[60,'دقيقة'],[80,'٨٠ ثانية'],[120,'دقيقتين']],80]],
  gass:()=>[['t','وقت كتابة الكذبة',[[30,'٣٠ ثانية'],[45,'٤٥'],[70,'٧٠']],45]],
  feud:()=>[['x','الأخطاء المسموحة',[[2,'غلطتين'],[3,'٣'],[4,'٤']],3],['t','وقت الجواب',[[15,'١٥ ثانية'],[25,'٢٥'],[40,'٤٠']],25],['teams','الفرق',[[2,'فريقين']],2]]};
 const MIN={draw:2,gass:2,feud:2,charades:2,sound:2,taboo:2,head:2,khayrok:2,kathab:2,bomb:2,kharban:3,dakheel:3};
