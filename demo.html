@@ -7,18 +7,18 @@
 <style>
 :root{color-scheme:light}*{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#17131f;color:#fff;font:500 15px/1.4 Rubik,Tahoma,sans-serif;display:flex;flex-direction:column}
+body{margin:0;background:#000;color:#fff;font:500 15px/1.4 Alexandria,Tahoma,sans-serif;display:flex;flex-direction:column}
 #more{display:flex;align-items:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}#more p{flex:1;margin:0;font-size:14px}#more b{min-width:1.2em;text-align:center;font-weight:900;font-size:18px}
 button{font:inherit;color:inherit;cursor:pointer;border:0}
 #more button{width:44px;height:44px;border-radius:14px;background:#3a3348;font-size:24px;font-weight:700;line-height:1;flex:none}#more button:disabled{opacity:.4}
 nav{display:flex;gap:4px;padding:6px 8px 0;overflow-x:auto;scrollbar-width:none}
 nav button{flex:1 0 74px;position:relative;display:grid;justify-items:center;gap:1px;padding:5px 4px 6px;border-radius:16px 16px 0 0;background:#2a2436;font-weight:700;font-size:14px;min-height:60px}
-nav svg{width:32px;height:32px}.l{fill:none;stroke:#17131f;stroke-width:6;stroke-linecap:round}
+.av{width:34px;height:34px;border-radius:50%;padding:3px;display:block}
 nav .t0{background:#8d1717}nav .t1{background:#123f9e}nav .t2{background:#8a6d00}nav .t3{background:#0a5a32}
 nav button[aria-selected=true]{background:#fff;color:#17131f}nav .t0[aria-selected=true]{background:#d8201f;color:#fff}nav .t1[aria-selected=true]{background:#1559e8;color:#fff}nav .t2[aria-selected=true]{background:#ffd21a}nav .t3[aria-selected=true]{background:#0a7d43;color:#fff}
 nav .turn::after{content:"";position:absolute;inset-block-start:5px;inset-inline-start:calc(50% - 26px);width:15px;height:15px;border-radius:50%;background:#c8ff2e;border:3px solid #17131f}
 [hidden]{display:none!important}:focus-visible{outline:3px solid #ff3b7f;outline-offset:-3px}
-#f{flex:1;position:relative}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:0;background:#2a2fe0}iframe.on{z-index:1}
+#f{flex:1;position:relative}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:0;background:#15121b}iframe.on{z-index:1}
 </style></head><body>
 <nav role="tablist" id="n"></nav><div id="f"></div>
 <div id="more"><p>أنت نورة، والباقين كمبيوتر.<br>زيد اللاعبين أو نقّصهم:</p><button id="less" aria-label="نقّص لاعب">−</button><b id="cnt" aria-label="عدد اللاعبين">٤</b><button id="plus" aria-label="زوّد لاعب">+</button></div>

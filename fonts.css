@@ -1,6 +1,2 @@
-@font-face{font-family:Rubik;font-weight:500;src:url(fonts/rubik-arabic-500-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC;font-display:swap}
-@font-face{font-family:Rubik;font-weight:500;src:url(fonts/rubik-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
-@font-face{font-family:Rubik;font-weight:700;src:url(fonts/rubik-arabic-700-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC;font-display:swap}
-@font-face{font-family:Rubik;font-weight:700;src:url(fonts/rubik-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
-@font-face{font-family:Rubik;font-weight:900;src:url(fonts/rubik-arabic-900-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC;font-display:swap}
-@font-face{font-family:Rubik;font-weight:900;src:url(fonts/rubik-latin-900-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
+@font-face{font-family:Alexandria;font-weight:100 900;src:url(fonts/alexandria-arabic.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC;font-display:swap}
+@font-face{font-family:Alexandria;font-weight:100 900;src:url(fonts/alexandria-latin.woff2);unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F;font-display:swap}
