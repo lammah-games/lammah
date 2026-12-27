@@ -62,6 +62,7 @@ const B={
  pad:k=>`<div class="pad" data-k="${+k}"><canvas width="900" height="900" aria-label="لوحة الرسم"></canvas><div class="tools">${[['#2a1210','أسود'],['#cc2d1c','أحمر'],['#1763c6','أزرق'],['#2b8a3e','أخضر'],['#ffc42b','أصفر'],['#8a4b22','بني'],['#ffffff','ممحاة']].map(([c,t])=>`<button data-pen="${c}" aria-label="${t}" title="${t}" aria-pressed="${pen[0]===c}">${c==='#ffffff'?ic('rub'):`<i style="background:${c}"></i>`}</button>`).join('')}<button data-pen="w" aria-label="سماكة الخط" title="سماكة الخط">${ic(pen[1]>.02?'thick':'thin')}</button><button data-pen="u" aria-label="تراجع" title="تراجع">${ic('undo')}</button><button data-pen="x" aria-label="مسح الكل" title="مسح الكل">${ic('wipe')}</button></div>${+k?'':'<button class="btn" data-a="sub" data-ink="1">خلصت الرسمة</button>'}</div>`,
  watch:k=>`<div class="watch" data-k="${+k}"><canvas width="900" height="900" aria-label="الرسمة"></canvas></div>`,still:()=>'<div class="watch"><canvas width="900" height="900" aria-label="الرسمة"></canvas></div>',
  peek:(t,c)=>`<div class="peek"><button data-peek="${esc(t)}">${ic('eye')}<span>اعرض كلمتي</span></button>${c?`<span class="cat">${esc(c)}</span>`:''}</div>`,
+ ans:([q,l])=>`<section class="ans"><h3>${esc(q)}</h3><ul>${l.map(([n,t])=>`<li>${face(n)}<span><small>${esc(n)}</small><b>${esc(t)}</b></span></li>`).join('')}</ul></section>`,
  hints:l=>`<ul class="hints">${l.map(([n,h,cur])=>`<li class="${cur?'cur':''}"><b>${face(n)}${esc(n)}</b><span>${h.length?h.map(esc).join('، '):cur?'يكتب…':''}</span></li>`).join('')}</ul>`,
  len:t=>`<p class="fb">${esc(t)}</p>`,cup:()=>`<div class="cup">${art('cup')}</div>`,score:bars,code:c=>`<div class="tvin"><div class="qr">${qr()}</div><div class="code5">${esc(c)}</div></div>`,
  people:l=>`<ul class="people">${l.map(p=>`<li class="${p.on?'':'off'}">${face(p.n)}<span>${esc(p.n)}</span></li>`).join('')}</ul>`};
@@ -95,7 +96,7 @@ function show(v,rem){const fresh=!V;V=v;const ce=v.end?Date.now()+rem:0;if(Math.
  if(v.lob)lobbyView(v);else{if($('#lob'))app.innerHTML='';stage(v);fit()}
  foot(v);message(v.msg);
  if(fresh&&role==='play'){const c=store('lammah-cus')||{};for(const g in c)if(c[g])act('!cus',{g,t:c[g]})}
- if(DEMO)parent.postMessage({demo:'turn',me:v.me,team:v.team??-1,on:v.lob?v.lob.mine:v.b.some(b=>['btn','two','say','draft','pad'].includes(b[0])||(b[0]==='pick'&&b[3]==null))},'*')}
+ if(DEMO)parent.postMessage({demo:'turn',me:v.me,team:v.team??-1,lob:!!v.lob,on:v.lob?v.lob.mine:v.b.some(b=>['btn','two','say','draft','pad'].includes(b[0])||(b[0]==='pick'&&b[3]==null))},'*')}
 let seenMsg=0;function message(m){if(!m||m.i===seenMsg)return;seenMsg=m.i;$('#msg')?.remove();const d=document.createElement('div');d.id='msg';d.className='night'+(m.t.length>40?' long':'');d.innerHTML='<p></p><span></span><button class="btn">سكّر</button>';d.children[0].textContent=m.n+':';d.children[1].textContent=m.t;d.lastChild.onclick=()=>d.remove();setTimeout(()=>d.remove(),8000);document.body.append(d);beep(660,.3,.15,'triangle')}
 const bar=()=>`<div class="bar"><b id="ttl">الغرفة <bdi>${esc(code)}</bdi></b><button data-do="menu" aria-label="القائمة">${ic('menu')}</button></div>`;
 function foot(v){ // يطلع بس إذا فيه تصويت شغال

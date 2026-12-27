@@ -11,7 +11,7 @@ const sc=e=>Object.fromEntries(e.R.ps.map(p=>[p.id,p.s]));
  for(const p of s.ps)assert.equal(JSON.stringify(e.view(p)).includes(s.w),p!==imp,'word visibility');
  all(e,'ok');assert.equal(s.p,'hint');
  e.act(civ[0],e.R.k,'say',s.w);assert(!(civ[0] in s.a),'word refused');
- for(let q=0;q<2;q++){assert.equal(s.p,'hint');s.ps.forEach((p,n)=>{e.act(p,e.R.k,'say','سري'+q+n+'س');if(n<3)for(const o of s.ps)if(o!==p)assert(!JSON.stringify(e.view(o)).includes('سري'+q+n),'hidden until all answer')});assert.equal(s.p,'rev');assert(JSON.stringify(e.view(civ[1])).includes('سري'+q+'0'));assert(!JSON.stringify(e.view(civ[1])).includes('سري'+(1-q)+'0'));all(e,'ok')}
+ for(let q=0;q<3;q++){assert.equal(s.p,'hint');s.ps.forEach((p,n)=>{e.act(p,e.R.k,'say','سري'+q+n+'س');if(n<3)for(const o of s.ps)if(o!==p)assert(!JSON.stringify(e.view(o)).includes('سري'+q+n),'hidden until all answer')});assert.equal(s.p,'rev');assert(JSON.stringify(e.view(civ[1])).includes('سري'+q+'0'));assert(!JSON.stringify(e.view(civ[1])).includes('سري'+((q+1)%3)+'0'));all(e,'ok')}
  assert.equal(s.p,'vote');civ.forEach(i=>e.act(i,e.R.k,'accuse',imp));e.act(imp,e.R.k,'accuse',civ[0]);assert.equal(s.p,'guess','caught');
  e.act(imp,e.R.k,'guess',s.o.findIndex(w=>w!==s.w));assert.equal(s.p,'res');assert.deepEqual(sc(e),Object.fromEntries(e.R.ps.map(p=>[p.id,p.id===imp?0:1])));
  assert(JSON.stringify(e.view(civ[0])).includes('صوّتوا على'));
@@ -106,3 +106,18 @@ console.log('LIMITS OK');
  const src=fs.readFileSync(__dirname+'/../bot.js','utf8'),NEAR=eval(src.match(/const NEAR=(\[.*\]);/)[1]);
  for(const x of L.top10){assert.equal(x.r.length,10,x.q);const o=x.r.map(y=>y.split('~'));assert.equal(new Set(o.map(y=>y[0])).size,10);const find=v=>{const e=[1,0].map(ex=>o.findIndex(a=>a.some(y=>ex?v===y:judge(v,y)===2)));return e[0]>=0?e[0]:e[1]};o.forEach((a,i)=>a.forEach(y=>{const other=o.findIndex((b,k)=>k!==i&&b.some(z=>judge(y,z)===2));if(other>=0)console.log('CLASH',x.q,y,o[other][0])}));const n=NEAR.find(y=>x.q.includes(y[0]));assert(n,'NEAR '+x.q);n[1].split('/').forEach(w=>{if(o.some(a=>a.some(y=>judge(w,y)===2)))console.log('NEAR hit',x.q,w)})}
  console.log('ROUNDS OK',L.top10.length)}
+
+// ١٢. أسئلة المندس حسب الفئة، وإعادة التصويت إذا تعادلوا
+{const e=mk(['أ','ب','ج','د']);startG(e,'dakheel');const s=e.R.st;assert.equal(s.qs[0][0],4,'number first');assert.equal(new Set(s.qs.map(x=>x[0])).size,5);assert.equal(s.qs.length,5);
+ all(e,'ok');while(s.p!=='vote')fire();const c=s.ps.filter(i=>i!==s.imp),k=()=>e.R.k;const tie=()=>{e.act(c[0],k(),'accuse',c[1]);e.act(c[1],k(),'accuse',s.imp);e.act(c[2],k(),'accuse',s.imp);e.act(s.imp,k(),'accuse',c[1])};
+ tie();assert.equal(s.p,'vote','revote');assert.equal(s.re.length,2);assert.equal(Object.keys(s.v).length,0);e.act(c[1],k(),'accuse',c[2]);assert(!(c[1] in s.v),'only tied');const b=sc(e);tie();assert.equal(s.p,'res');assert.equal(sc(e)[s.imp]-b[s.imp],2);
+ assert(JSON.stringify(e.view(c[0])).includes(s.qs[2][1]));console.log('REVOTE OK')}
+// ١٣. المحتوى: بدون تكرار، وكل كلمة وخيار سليم
+{const {QS,CATS,DAK}=vm.runInContext('({QS,CATS,DAK})',ctx);for(const c of CATS){assert(QS[c],c);for(const f of[0,1,2,3])assert(QS[c].some(x=>x[0]===f),c+f);assert(QS[c].filter(x=>x[0]===4).length>1)}
+ const f=[],alt=r=>r.split('~').map(x=>x.trim());for(const g of['koora','gass','feud','top10'])assert.equal(new Set(L[g].map(x=>x.q)).size,L[g].length,g);
+ for(const x of L.koora)if(x.r.length!==4||new Set(x.r).size!==4)f.push(x.q);
+ for(const x of L.gass){if(x.r.length!==3)f.push(x.q);const t=alt(x.r[0]);for(const l of x.r.slice(1))if(t.some(y=>judge(l,y)===2))f.push('lie '+x.q)}
+ for(const x of L.feud){if(x.r.length!==8)f.push(x.q+x.r.length);const o=x.r.map(alt);o.forEach((a,i)=>a.forEach(y=>o.forEach((b,j)=>j!==i&&b.some(z=>vm.runInContext('norm',ctx)(y)===vm.runInContext('norm',ctx)(z))&&f.push('feud '+x.q+': '+y+' = '+b[0]))))}
+ assert.deepEqual(f,[]);console.log('CONTENT OK',['gass','koora','feud','top10','draw'].map(g=>g+' '+L[g].length).join(', '),'dakheel',CATS.flatMap(c=>DAK[c]).length,'q',Object.values(QS).flat().length)}
+// ١٤. كذبات الكمبيوتر في التجربة ما تساوي الجواب الصح
+{const b=fs.readFileSync(__dirname+'/../bot.js','utf8');for(const x of L.gass){const m=b.split("'"+x.q+"':[");if(m.length<2){console.log('no bot lie',x.q);continue}for(const l of eval('['+m[1].split(']')[0]+']'))assert(!x.r[0].split('~').some(y=>judge(l,y)===2),x.q+l)}console.log('LIES OK')}
