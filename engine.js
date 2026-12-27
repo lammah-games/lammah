@@ -318,13 +318,14 @@ GAMES.fake={...GAMES.dakheel, // كل واحد خط واحد بالدور على
  const chooser=()=>{const l=live();if(!l.length){R.ch=null;return}const m=Math.min(...l.map(p=>p.cn||0));R.ch=l.find(p=>(p.cn||0)===m).id};
  const lobby=()=>{s=R.st=null;R.g=null;R.fin=null;R.teams=false;R.by=null;R.k++;R.sk={};R.rd={};R.kk={};R.out={};chooser();wait(R.played?40:0)};
  const sets=id=>SETS[id]?.(live().length)||[];
- const opt=(k,id=s.g)=>{if(k==='r')return FIX;const o=sets(id).find(x=>x[0]===k);const v=R.cfg[id]?.[k];return o?.[2].some(x=>x[0]===v)?v:o?.[3]};
+ const opt=(k,id=s.g)=>{if(k==='r')return FIX[id];const o=sets(id).find(x=>x[0]===k);const v=R.cfg[id]?.[k];return o?.[2].some(x=>x[0]===v)?v:o?.[3]};
  // عدد الجولات ينحسب من اللاعبين والفرق، ومو من الإعدادات. big = أكبر فريق
  const big=()=>Math.max(1,...Array.from({length:R.tc},(_,t)=>players().filter(p=>p.t===t&&!R.out[p.id]).length));
- const each=n=>n>10?1:2; // رسمات كل واحد
- const rounds=(id,n)=>id==='draw'?each(n)*(R.teams?big()*R.tc:n):id==='feud'?2*Math.min(5,Math.max(2,big())):id==='dakheel'?Math.min(6,Math.max(3,n)):id==='koora'||id==='gass'?1:id==='top10'?FIX:id==='harf'?5:id==='fake'?Math.min(5,Math.max(3,n)):id==='meen'?(n>5?3:4):3;
+ const each=n=>n<3?8:n<5?5:n<7?4:n<10?3:n<15?2:1; // رسمات كل واحد
+ // الهدف: اللعبة الوحدة جلسة كاملة، تقريبا ثلث ساعة إلى نص ساعة
+ const rounds=(id,n)=>id==='draw'?each(n)*(R.teams?big()*R.tc:n):id==='feud'?2*Math.min(6,Math.max(4,big())):id==='dakheel'||id==='fake'?(n>8?6:Math.max(6,n)):id==='koora'||id==='gass'?1:id==='top10'?FIX.top10:id==='harf'?8:id==='meen'?(n>5?6:8):3;
  const many=(n,w)=>n===2?w[2]:`${num(n)} ${n>10?w[1]:w[0]}`,J=['جولات','جولة','جولتين'];
- const plan=(id,n)=>{const k=rounds(id,n);return id==='draw'?`${many(k,['رسمات','رسمة','رسمتين'])}، ${each(n)===2?'كل واحد يرسم مرتين':'كل واحد يرسم مرة'}${k>each(n)*n?' على الأقل':''}`:id==='feud'?`${many(k,J)}، ${many(k/2,J)} لكل فريق`:id==='koora'||id==='gass'?`${num(FIX)} أسئلة`:id==='top10'?`${num(FIX)} قوائم`:many(k,J)};
+ const plan=(id,n)=>{const k=rounds(id,n);return id==='draw'?`${many(k,['رسمات','رسمة','رسمتين'])}، كل واحد يرسم ${each(n)===2?'مرتين':each(n)===1?'مرة':num(each(n))+' مرات'}${k>each(n)*n?' على الأقل':''}`:id==='feud'?`${many(k,J)}، ${many(k/2,J)} لكل فريق`:id==='koora'||id==='gass'?`${num(FIX[id])} سؤال`:id==='top10'?`${num(FIX.top10)} قوائم`:many(k,J)};
  const spread=()=>[...mix(players().filter(p=>p.on)),...mix(players().filter(p=>!p.on))].forEach((p,i)=>p.t=i%R.tc);
  const holes=()=>Array.from({length:R.tc},(_,t)=>t).some(t=>!live().some(p=>p.t===t));
  const useTeams=()=>{const n=opt('teams',R.g)||1,tc=R.tc;R.teams=n>1;if(R.teams){R.tc=n;if(tc!==n||!R.split||players().some(p=>p.t>=n)){spread();R.split=true}}};
@@ -398,7 +399,7 @@ GAMES.fake={...GAMES.dakheel, // كل واحد خط واحد بالدور على
 // إعدادات كل لعبة: [المفتاح، العنوان، الخيارات، الافتراضي]
 const TM=['teams','كيف نلعب؟',[[1,'كل واحد لحاله'],[2,'فريقين'],[3,'٣ فرق'],[4,'٤ فرق']],1];
 // الألعاب اللي يلعبها الكل بنفس الوقت: هاتريك وسقها عليهم وتوب ١٠. الباقي في rounds()
-const FIX=10;
+const FIX={koora:25,gass:15,top10:10}; // أسئلة أو قوائم اللعبة الوحدة
 const SETS={
  draw:()=>[TM,['x','محاولات التخمين',[[3,'٣ لكل واحد'],[5,'٥']],5],['t','وقت الرسم',[[50,'٥٠ ثانية'],[80,'٨٠'],[120,'١٢٠']],80],['hint','المساعدة',[[1,'أول حرف بنص الوقت'],[0,'بدون']],1]],
  dakheel:()=>[['laps','الأسئلة قبل التصويت',[[1,'سؤال'],[2,'سؤالين'],[3,'٣'],[4,'٤']],3],['cat','الفئة',['عشوائي',...CATS].map(c=>[c,c]),'عشوائي'],['t','وقت الجواب',[[25,'٢٥ ثانية'],[45,'٤٥'],[70,'٧٠']],45]],
