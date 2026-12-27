@@ -108,7 +108,7 @@ function Engine(io,saved){
    end(c){const x=this.pot();s.won=c;R.ts[s.tm[c]]+=x;s.td={[s.tm[c]]:x};finish(['p',c?'سرقوا الجولة!':Object.keys(s.f).length===s.o.length?'كشفوا اللوحة كلها!':s.st?'ما قدروا يسرقونها!':'خلصت الجولة'],['big',`${this.tn(c)} +${num(x)}`],['p',s.w.q],this.slots(true))},
    check(){if(s.p==='play'&&!on(s.cur))this.turn()},
    time(){if(s.p==='play'){feed([nm(s.cur),'خلص وقته']);this.miss()}}},
-  gass:{ // كل واحد يكتب جواب كذب، ثم يختارون الصح من بينها. خمس أسئلة ورا بعض
+  gass:{ // كل واحد يكتب جواب كذب، ثم يختارون الصح من بينها. الأسئلة ورا بعض
    start(){s.i=0;this.ask()},
    ask(){s.w=pull();s.t=s.w.r[0].split('~').map(x=>x.trim());s.lie={};s.a={};s.fb={};enter('w',opt('t'))},
    head(){return['p',`السؤال ${num(s.i+1)} من ${num(opt('r'))}`]},
@@ -129,17 +129,18 @@ function Engine(io,saved){
      s.o=mix(o);if(o.length<3&&!Object.keys(s.lie).length){s.a={};s.pts={};enter('rev',6);return}enter('v',35);return}
     if(s.p==='v'){s.pts={};const add=(p,x)=>{if(!P(p))return;s.pts[p]=(s.pts[p]||0)+x;give(p,x)};s.o.forEach((x,i)=>{const w=this.who(i);if(x.ok)w.forEach(p=>add(p,2));else x.by.forEach(b=>w.length&&add(b,w.length))});enter('rev',10);return}
     if(++s.i<opt('r'))return this.ask();
-    const m=Math.max(0,...Object.values(s.d)),w=s.ps.filter(i=>m&&s.d[i]===m);finish(['p',w.length>1?'أكبر كذابين':'أكبر كذاب'],['big',w.length?list(w):'محد!'],['p','جمع نقاط الخمس أسئلة.'])}},
+    const m=Math.max(0,...Object.values(s.d)),w=s.ps.filter(i=>m&&s.d[i]===m);finish(['p',w.length>1?'أكبر كذابين':'أكبر كذاب'],['big',w.length?list(w):'محد!'],['p','مجموع نقاط اللعبة كلها.'])}},
   top10:{ // الكل يكتب مع بعض، والخانة لأول واحد يجيبها. الترتيب المتأخر نقاطه أكثر
-   start(){s.w=pull();s.o=s.w.r.map(x=>x.split('~').map(y=>y.trim()));s.f={};enter('q',opt('t'))},
+   start(){s.w=pull();s.o=s.w.r.map(x=>x.split('~').map(y=>y.trim()));s.f={};s.tr={};s.gd=[];enter('q',opt('t'))},
+   lft(p){return opt('x')-(s.tr[p]||0)}, // الغلط بس ينقص المحاولات
    slots(all){return['slots',s.o.map((x,i)=>i in s.f?[x[0],nm(s.f[i])]:all?[x[0],'']:null)]},
-   view(p,inn){return[['row',s.w.q],this.slots(),...(inn?[['say','اكتب واحد من القائمة'],...fbk(p)]:[])]},
-   act(p,a,v){if(a!=='say')return;let hit=-1,near=false;
+   view(p,inn){return[['row',s.w.q],this.slots(),...(!inn?[]:this.lft(p)<1?[['h','خلصت محاولاتك'],['p','تابع القائمة لين يخلصون.']]:[['say','اكتب واحد من القائمة'],...fbk(p),['p',this.lft(p)===1?'باقي لك غلطة وحدة':this.lft(p)===2?'باقي لك غلطتين':`باقي لك ${num(this.lft(p))} غلطات`]])]},
+   act(p,a,v){if(a!=='say'||s.p!=='q'||!s.ps.includes(p)||this.lft(p)<1||!norm(v))return;let hit=-1,near=false;
     for(const exact of[1,0])if(hit<0)hit=s.o.findIndex(x=>x.some(y=>{const j=judge(v,y);if(j===1)near=true;return exact?norm(v)===norm(y):j===2}));
-    if(hit<0)return fb(p,near?'قريب، تأكد من الكتابة!':'مو من القائمة.');
+    if(hit<0){if(near)return fb(p,'قريب، تأكد من الكتابة!');const k=p+' '+norm(v);if(s.gd.includes(k))return fb(p,'كتبتها قبل، غيرها.');s.gd.push(k);s.tr[p]=(s.tr[p]||0)+1;fb(p,'مو من القائمة.');return this.check()}
     if(hit in s.f)return fb(p,s.f[hit]===p?'جبتها قبل!':`انأخذت قبلك! (${nm(s.f[hit])})`);
     s.f[hit]=p;give(p,hit+1);fb(p,`رقم ${num(hit+1)}! +${num(hit+1)}`);this.check()},
-   check(){if(s.p==='q'&&Object.keys(s.f).length===s.o.length)this.time()},
+   check(){if(s.p==='q'&&(Object.keys(s.f).length===s.o.length||!s.ps.some(i=>on(i)&&this.lft(i)>0)))this.time()},
    time(){if(s.p!=='q')return;const n=Object.keys(s.f).length;finish(['h',n===s.o.length?'كشفتوها كلها!':`كشفتوا ${num(n)} من ${num(s.o.length)}`],['p',s.w.q],this.slots(true))}},
   koora:{ // مباراة من ١٠ أسئلة تمشي لحالها، والأخير بدبل نقاط
    start(){s.i=0;s.run={};this.ask()},
@@ -257,14 +258,19 @@ function Engine(io,saved){
  const chooser=()=>{const l=live();if(!l.length){R.ch=null;return}const m=Math.min(...l.map(p=>p.cn||0));R.ch=l.find(p=>(p.cn||0)===m).id};
  const lobby=()=>{s=R.st=null;R.g=null;R.fin=null;R.teams=false;R.by=null;R.k++;R.sk={};R.rd={};R.kk={};R.out={};chooser();wait(R.played?40:0)};
  const sets=id=>SETS[id]?.()||[];
- const opt=(k,id=s.g)=>{const o=sets(id).find(x=>x[0]===k);return R.cfg[id]?.[k]??o?.[3]};
- const rounds=(id,n)=>id==='draw'?Math.min(16,n*opt('r',id)):id==='koora'||id==='gass'?1:opt('r',id)||3;
+ const opt=(k,id=s.g)=>{if(k==='r')return FIX;const o=sets(id).find(x=>x[0]===k);return R.cfg[id]?.[k]??o?.[3]};
+ // عدد الجولات ينحسب من اللاعبين والفرق، ومو من الإعدادات. big = أكبر فريق
+ const big=()=>Math.max(1,...Array.from({length:R.tc},(_,t)=>players().filter(p=>p.t===t&&!R.out[p.id]).length));
+ const each=n=>n>10?1:2; // رسمات كل واحد
+ const rounds=(id,n)=>id==='draw'?each(n)*(R.teams?big()*R.tc:n):id==='feud'?2*Math.min(5,Math.max(2,big())):id==='dakheel'?Math.min(6,Math.max(3,n)):id==='koora'||id==='gass'?1:id==='top10'?FIX:3;
+ const many=(n,w)=>n===2?w[2]:`${num(n)} ${n>10?w[1]:w[0]}`,J=['جولات','جولة','جولتين'];
+ const plan=(id,n)=>{const k=rounds(id,n);return id==='draw'?`${many(k,['رسمات','رسمة','رسمتين'])}، ${each(n)===2?'كل واحد يرسم مرتين':'كل واحد يرسم مرة'}${k>each(n)*n?' على الأقل':''}`:id==='feud'?`${many(k,J)}، ${many(k/2,J)} لكل فريق`:id==='koora'||id==='gass'?`${num(FIX)} أسئلة`:id==='top10'?`${num(FIX)} قوائم`:many(k,J)};
  const spread=()=>[...mix(players().filter(p=>p.on)),...mix(players().filter(p=>!p.on))].forEach((p,i)=>p.t=i%R.tc);
  const holes=()=>Array.from({length:R.tc},(_,t)=>t).some(t=>!live().some(p=>p.t===t));
  const useTeams=()=>{const n=opt('teams',R.g)||1,tc=R.tc;R.teams=n>1;if(R.teams){R.tc=n;if(tc!==n||!R.split||players().some(p=>p.t>=n)){spread();R.split=true}}};
  const pickGame=id=>{s=R.st=null;R.fin=null;R.g=id;R.k++;R.rd={};R.sk={};const c=P(R.ch);R.by=R.ch;if(c)c.cn=(c.cn||0)+1;const old=R.seen[id];R.seen[id]=1;R.played=true;R.rn=0;R.old=!!old;useTeams();wait(90)};
  const begin=()=>{const id=R.g,ps=players().filter(p=>!R.out[p.id]).map(p=>p.id);if(!id||live().length<minOf(id)){lobby();return false}
-  if(!R.rn){players().forEach(p=>{p.s=0;p.c=0});R.ts=[0,0,0,0];R.tp={};R.rt=rounds(id,ps.length);if(R.teams&&holes())spread()}
+  if(!R.rn){players().forEach(p=>{p.s=0;p.c=0});R.ts=[0,0,0,0];R.tp={};if(R.teams&&holes())spread();R.rt=rounds(id,ps.length)}
   R.rn++;R.te=0;R.sk={};R.rd={};s=R.st={g:id,ps,d:{}};GAMES[id].start();return true};
  const late=()=>{if(s?.p==='res')R.rn<R.rt?begin():podium();else if(R.fin)lobby();else if(R.g)begin();
   else{const l=G.filter(g=>live().length>=minOf(g.id));l.length&&live().length>1?pickGame(l[rnd(l.length)].id):wait(0)}};
@@ -306,7 +312,7 @@ function Engine(io,saved){
   else if(R.fin){const f=R.fin,g=gameOf(f.g);b.c=g.c;b.end=R.te;b.t=[g.h,''];b.b=[['cup'],['p',f.win.length>1?'تعادلوا على الفوز':'الفايز'],['big',f.win.length?f.win.join(' و'):'محد فاز هالمرة'],['score',f.rows],...go('اللعبة اللي بعدها')]}
   else if(R.g){const g=gameOf(R.g);b.c=g.c;b.end=R.te;b.t=[g.h,''];const mineBy=pid===R.by;
    b.b=[['h',g.h],['how',RULE[g.id]||g.r,!R.old],...(R.teams?[['teams',Array.from({length:R.tc},(_,t)=>[TEAMS[t],players().filter(x=>x.t===t).map(x=>x.n)]),p?.t??-1,mineBy]]:[]),
-    ['sets',sets(R.g).map(o=>[o[0],o[1],o[2].map(x=>[...x,o[0]==='teams'&&n<x[0]]),opt(o[0],R.g)]),mineBy],...(mineBy||!pid?[]:[['p',`الإعدادات عند ${nm(R.by)} هالمرة.`]]),...go('جاهز')]}
+    ['p',plan(R.g,n)],['sets',sets(R.g).map(o=>[o[0],o[1],o[2].map(x=>[...x,o[0]==='teams'&&n<x[0]]),opt(o[0],R.g)]),mineBy],...(mineBy||!pid?[]:[['p',`الإعدادات عند ${nm(R.by)} هالمرة.`]]),...go('جاهز')]}
   else{b.end=R.te;if(pid)b.lob={ch:nm(R.ch),mine:R.ch===pid,scr:R.ps.length-players().length};
    else b.b=[['p','ادخلوا من جوالاتكم'],['code',R.code],['people',b.ps],['h',n>1?`اختيار اللعبة عند ${nm(R.ch)}`:'ننتظر البقية']]}
   if(pid&&R.teams)b.team=p.t;
@@ -329,13 +335,15 @@ function Engine(io,saved){
  return api}
 // إعدادات كل لعبة: [المفتاح، العنوان، الخيارات، الافتراضي]
 const TM=['teams','كيف نلعب؟',[[1,'كل واحد لحاله'],[2,'فريقين'],[3,'٣ فرق'],[4,'٤ فرق']],1];
+// الألعاب اللي يلعبها الكل بنفس الوقت: هاتريك وسقها عليهم وتوب ١٠. الباقي في rounds()
+const FIX=10;
 const SETS={
- draw:()=>[TM,['r','عدد الرسمات',[[1,'رسمة لكل واحد'],[2,'رسمتين'],[3,'ثلاث']],1],['x','محاولات التخمين',[[3,'٣ لكل واحد'],[5,'٥'],[8,'٨']],5],['t','وقت الرسم',[[50,'٥٠ ثانية'],[80,'٨٠'],[120,'١٢٠']],80],['hint','المساعدة',[[1,'أول حرف بنص الوقت'],[0,'بدون']],1]],
- dakheel:()=>[['r','الجولات',[[1,'وحدة'],[3,'٣'],[5,'٥']],3],['laps','الأسئلة قبل التصويت',[[1,'سؤال'],[2,'سؤالين'],[3,'٣'],[4,'٤']],2],['cat','الفئة',['عشوائي',...CATS].map(c=>[c,c]),'عشوائي'],['t','وقت الجواب',[[25,'٢٥ ثانية'],[45,'٤٥'],[70,'٧٠']],45]],
- koora:()=>[TM,['r','عدد الأسئلة',[[5,'٥'],[10,'١٠'],[15,'١٥']],10],['t','وقت السؤال',[[10,'١٠ ثواني'],[15,'١٥'],[25,'٢٥']],15]],
- top10:()=>[TM,['r','عدد القوائم',[[1,'وحدة'],[3,'٣'],[5,'٥']],3],['t','وقت القائمة',[[60,'دقيقة'],[80,'٨٠ ثانية'],[120,'دقيقتين']],80]],
- gass:()=>[['r','عدد الأسئلة',[[3,'٣'],[5,'٥'],[8,'٨']],5],['t','وقت كتابة الكذبة',[[30,'٣٠ ثانية'],[45,'٤٥'],[70,'٧٠']],45]],
- feud:()=>[['r','عدد الجولات',[[2,'جولتين'],[4,'٤'],[6,'٦']],4],['x','الأخطاء المسموحة',[[2,'غلطتين'],[3,'٣'],[4,'٤']],3],['t','وقت الجواب',[[15,'١٥ ثانية'],[25,'٢٥'],[40,'٤٠']],25],['teams','الفرق',[[2,'فريقين']],2]]};
+ draw:()=>[TM,['x','محاولات التخمين',[[3,'٣ لكل واحد'],[5,'٥'],[8,'٨']],5],['t','وقت الرسم',[[50,'٥٠ ثانية'],[80,'٨٠'],[120,'١٢٠']],80],['hint','المساعدة',[[1,'أول حرف بنص الوقت'],[0,'بدون']],1]],
+ dakheel:()=>[['laps','الأسئلة قبل التصويت',[[1,'سؤال'],[2,'سؤالين'],[3,'٣'],[4,'٤']],2],['cat','الفئة',['عشوائي',...CATS].map(c=>[c,c]),'عشوائي'],['t','وقت الجواب',[[25,'٢٥ ثانية'],[45,'٤٥'],[70,'٧٠']],45]],
+ koora:()=>[TM,['t','وقت السؤال',[[10,'١٠ ثواني'],[15,'١٥'],[25,'٢٥']],15]],
+ top10:()=>[TM,['x','الغلطات المسموحة',[[3,'٣ لكل واحد'],[5,'٥'],[8,'٨']],5],['t','وقت القائمة',[[60,'دقيقة'],[80,'٨٠ ثانية'],[120,'دقيقتين']],80]],
+ gass:()=>[['t','وقت كتابة الكذبة',[[30,'٣٠ ثانية'],[45,'٤٥'],[70,'٧٠']],45]],
+ feud:()=>[['x','الأخطاء المسموحة',[[2,'غلطتين'],[3,'٣'],[4,'٤']],3],['t','وقت الجواب',[[15,'١٥ ثانية'],[25,'٢٥'],[40,'٤٠']],25],['teams','الفرق',[[2,'فريقين']],2]]};
 const MIN={draw:2,gass:2,feud:2,charades:2,sound:2,taboo:2,head:2,khayrok:2,kathab:2,bomb:2,kharban:3,dakheel:3};
 // يقبل بس خطوط سليمة وبحجم معقول
 const cleanInk=d=>{let t=0;const o=[];for(const k of(Array.isArray(d)?d:[]).slice(0,400)){if(!k||!Array.isArray(k.p)||!/^#[0-9a-f]{6}$/i.test(k.c))continue;const p=k.p.slice(0,4000).map(Number).filter(Number.isFinite).map(x=>+Math.min(1,Math.max(0,x)).toFixed(3));if(p.length%2)p.pop();if(p.length<2)continue;t+=p.length;if(t>16000)break;o.push({c:k.c,w:Math.min(.1,Math.max(.002,+k.w||.012)),p})}return o};
