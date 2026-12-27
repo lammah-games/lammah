@@ -9,12 +9,13 @@ if(DEMO){let n=0;const T=new Map(),add=(f,t,every)=>{T.set(++n,{f,at:Date.now()+
  addEventListener('message',e=>{if(e.source!==parent||e.data?.demo!=='tick')return;const now=Date.now();for(const[i,x]of[...T])if(T.has(i)&&x.at<=now){if(x.every)x.at=now+x.every;else T.delete(i);x.f()}})}
 const LOCAL=!!DEMO||location.search.includes('net=local'); // للتجربة بين تبويبات نفس المتصفح بدون سيرفر
 const sb=LOCAL?null:supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+const gone={}; // قنوات تتقفل. المكتبة ترجّع القناة القديمة لو انطلب نفس الاسم قبل ما يكتمل القفل
 function channel(topic,on,status=()=>{}){
  if(DEMO){const h=e=>{if(e.source===parent&&e.data?.t===topic)on(e.data.m)};addEventListener('message',h);setTimeout(()=>status(true));return{send:m=>parent.postMessage({t:topic,m:JSON.parse(JSON.stringify(m))},'*'),close:()=>removeEventListener('message',h)}}
  if(LOCAL){const c=new BroadcastChannel(topic);c.onmessage=e=>on(e.data);setTimeout(()=>status(true));return{send:m=>c.postMessage(JSON.parse(JSON.stringify(m))),close:()=>c.close()}}
- let ok=false,q=[],closed=false;
- const c=sb.channel(topic,{config:{broadcast:{self:false}}});
+ let ok=false,q=[],closed=false,c=null;
  const put=m=>c.send({type:'broadcast',event:'m',payload:m});
- c.on('broadcast',{event:'m'},m=>on(m.payload)).subscribe(s=>{if(closed)return;ok=s==='SUBSCRIBED';status(ok,s);if(ok){q.forEach(put);q=[]}});
- return{send:m=>{if(ok)put(m);else{q.push(m);q=q.slice(-30)}},close:()=>{closed=true;sb.removeChannel(c)}}}
+ const open=()=>{if(closed)return;c=sb.channel(topic,{config:{broadcast:{self:false}}});c.on('broadcast',{event:'m'},m=>{if(!closed)on(m.payload)}).subscribe(s=>{if(closed)return;ok=s==='SUBSCRIBED';status(ok,s);if(ok){q.forEach(put);q=[]}})};
+ gone[topic]?gone[topic].then(open):open();
+ return{send:m=>{if(ok)put(m);else{q.push(m);q=q.slice(-30)}},close:()=>{if(closed)return;closed=true;if(!c)return;const x=gone[topic]=sb.removeChannel(c).catch(()=>{}).then(()=>{if(gone[topic]===x)delete gone[topic]})}}}
 const countRoom=()=>{if(!LOCAL)sb.rpc('room_opened').then(()=>{},()=>{})};

@@ -39,7 +39,8 @@ function Engine(io,saved){
  const perf=()=>{let c=s.ps.filter(on);if(!c.length)c=s.ps;if(R.teams){const cnt={};c.forEach(i=>cnt[team(i)]??=R.tp?.[team(i)]||0);const m=Math.min(...Object.values(cnt));c=c.filter(i=>cnt[team(i)]===m)}const m=Math.min(...c.map(i=>P(i).c||0));c=mix(c.filter(i=>(P(i).c||0)===m));P(c[0]).c=(P(c[0]).c||0)+1;R.tp??={};R.tp[team(c[0])]=(R.tp[team(c[0])]||0)+1;return c[0]};
  const guessers=x=>{const o=s.ps.filter(i=>i!==x),mates=o.filter(i=>team(i)===team(x));return R.teams&&mates.length?mates:o};
  const names=ids=>ids.map(i=>[i,nm(i)]);
- const left=ids=>['p',ids.length?`باقي: ${list(ids.slice(0,6))}`:'ثواني…'];
+ const few=ids=>ids.length>6?`${list(ids.slice(0,5))} و${num(ids.length-5)} غيرهم`:list(ids);
+ const left=ids=>['p',ids.length?`باقي: ${few(ids)}`:'ثواني…'];
  const fb=(id,t)=>{s.fb??={};s.fb[id]=[t,(s.fb[id]?.[1]||0)+1]};
  const fbk=id=>s.fb?.[id]?[['fb',...s.fb[id]]]:[];
  const feed=(t)=>{s.feed=[t,...(s.feed||[])].slice(0,4)};
@@ -224,7 +225,7 @@ function Engine(io,saved){
      if(m&&top.length===1&&top[0]===s.imp)enter('guess',25);else{give(s.imp,2);this.show(m?top.length===1?`غلط، مو ${nm(top[0])}! المندس هو`:'تعادلت الأصوات ونجا! المندس هو':'محد صوّت! المندس هو')}}
     else if(s.p==='guess')this.end('')},
    end(w){const ok=w===s.w;if(ok)give(s.imp,1);this.show(ok?'كشفتوه، بس عرف الكلمة!':w?`كشفتوه، وقال «${w}» وغلط!`:'كشفتوه، وما عرف الكلمة!')},
-   show(t){const by={};for(const i in s.v)(by[s.v[i]]??=[]).push(i);finish(['p',t],['big',nm(s.imp)],['p',`الكلمة «${s.w}»`],...Object.entries(by).map(([i,l])=>['p',`صوّتوا على ${nm(i)}: ${list(l)}`]),this.hints())}},
+   show(t){const by={};for(const i in s.v)(by[s.v[i]]??=[]).push(i);finish(['p',t],['big',nm(s.imp)],['p',`الكلمة «${s.w}»`],...(Object.keys(by).length?[['p','صوّتوا على:'],['hints',Object.entries(by).map(([i,l])=>[nm(i),l.map(nm)])],['p','الأجوبة:',1]]:[]),[...this.hints(),1])}},
   kam:{
    start(){s.w=pull();s.a={};enter('q',35)},
    view(p,inn){return[['clk'],['big',s.w.q],...(inn&&!(p in s.a)?[['say','اكتب الرقم','num'],...fbk(p)]:[['p',p in s.a?`توقعك: ${num(s.a[p])}`:''],left(pending(s.ps,s.a))].filter(b=>b[1]))]},
@@ -303,15 +304,15 @@ function Engine(io,saved){
  const joinMid=id=>{if(s&&s.p!=='res'&&MID.includes(s.g)&&!s.ps.includes(id)){s.ps.push(id);s.gs?.push(id)}};
  function view(id){
   const p=P(id),pid=p&&!p.scr?id:null,n=live().length,b={k:R.k,me:pid,msg:R.msg,code:R.code,c:'milk',end:0,ps:players().map(x=>({id:x.id,n:x.n,w:x.w,on:x.on}))};
-  const go=t=>pid&&!R.rd[pid]?[['btn','!ready',t]]:pid?[['p',`ننتظر: ${list(live().filter(x=>!R.rd[x.id]).map(x=>x.id))}`]]:[];
+  const go=t=>pid&&!R.rd[pid]?[['btn','!ready',t]]:pid?[['p',`ننتظر: ${few(live().filter(x=>!R.rd[x.id]).map(x=>x.id))}`]]:[];
   b.outs=Object.keys(R.out).length;
   if(pid&&R.out[pid]){b.out=true;b.b=[['h','طلعت من اللعبة'],['p',`أنت باقي في الغرفة، والبقية يلعبون ${gameOf(R.g).h}. إذا خلصوا تختارون لعبة جديدة مع بعض.`],['btn','!in','ارجع العب معهم'],...(R.fin?[['score',R.fin.rows]]:R.rn?[['score',board().map(x=>x.slice(0,2))]]:[])];return b}
   if(s){const res=s.p==='res',g=gameOf(s.g);b.c=game().col?.()||g.c;b.end=res?R.te:s.end;b.t=[g.h,R.rt>1?`جولة ${num(R.rn)} من ${num(R.rt)}`:''];
-   b.b=res?[...s.res,['score',board()],...go(R.rn<R.rt?'الجولة اللي بعدها':'شوفوا الفايز')]:game().view(pid,s.ps.includes(pid));
+   b.b=res?[...s.res.filter(x=>pid||s.g!=='dakheel'||x[2]!==1),['score',board()],...go(R.rn<R.rt?'الجولة اللي بعدها':'شوفوا الفايز')]:game().view(pid,s.ps.includes(pid));
    if(pid&&!s.ps.includes(pid)&&!res)b.b.push(['p','بتدخل معهم من الجولة الجاية.'])}
   else if(R.fin){const f=R.fin,g=gameOf(f.g);b.c=g.c;b.end=R.te;b.t=[g.h,''];b.b=[['cup'],['p',f.win.length>1?'تعادلوا على الفوز':'الفايز'],['big',f.win.length?f.win.join(' و'):'محد فاز هالمرة'],['score',f.rows],...go('اللعبة اللي بعدها')]}
   else if(R.g){const g=gameOf(R.g);b.c=g.c;b.end=R.te;b.t=[g.h,''];const mineBy=pid===R.by;
-   b.b=[['h',g.h],['how',RULE[g.id]||g.r,!R.old],...(R.teams?[['teams',Array.from({length:R.tc},(_,t)=>[TEAMS[t],players().filter(x=>x.t===t).map(x=>x.n)]),p?.t??-1,mineBy]]:[]),
+   b.b=[['h',g.h],['how',RULE[g.id]||g.r,!R.old],...(R.teams?[['teams',Array.from({length:R.tc},(_,t)=>[TEAMS[t],players().filter(x=>x.t===t).map(x=>x.n)]),p?.t??-1,mineBy,!!pid]]:[]),
     ['p',plan(R.g,n)],['sets',sets(R.g).map(o=>[o[0],o[1],o[2].map(x=>[...x,o[0]==='teams'&&n<x[0]]),opt(o[0],R.g)]),mineBy],...(mineBy||!pid?[]:[['p',`الإعدادات عند ${nm(R.by)} هالمرة.`]]),...go('جاهز')]}
   else{b.end=R.te;if(pid)b.lob={ch:nm(R.ch),mine:R.ch===pid,scr:R.ps.length-players().length};
    else b.b=[['p','ادخلوا من جوالاتكم'],['code',R.code],['people',b.ps],['h',n>1?`اختيار اللعبة عند ${nm(R.ch)}`:'ننتظر البقية']]}
@@ -323,9 +324,11 @@ function Engine(io,saved){
  const last={},seq={};
  function push(){R.st=s;io.save(R);for(const p of[...R.ps]){const v=view(p.id),j=JSON.stringify(v);if(last[p.id]===j)continue;last[p.id]=j;seq[p.id]=(seq[p.id]||0)+1;io.send(p.id,v,seq[p.id])}}
  const minOf=id=>MIN[id]||1;
+ // اسمين نفس الشي ما ينفرق بينهم في التصويت، فالثاني ياخذ رقم. الشاشات ما تنحسب من الـ٢٠
+ const uniq=(n,id)=>{const has=x=>R.ps.some(p=>p.id!==id&&!p.scr&&norm(p.n)===norm(x));if(!n||!has(n))return n;let i=2;while(has(`${n.slice(0,11)} ${num(i)}`))i++;return`${n.slice(0,11)} ${num(i)}`};
  const api={R,view,push,minOf,mine,board,players,seq:id=>seq[id]||0,
   join(tk,name,scr){if(R.ban.includes(tk))return null;const id=Object.keys(R.tk).find(i=>R.tk[i]===tk);return api.add(id||`p${++R.n}`,name,scr,tk)},
-  add(id,name,scr,tk){let p=P(id);name=String(name||'').trim().slice(0,14);if(p){p.on=true;if(name)p.n=name}else{if(R.ps.length>=20)return null;R.tk[id]=tk||id;const c=[0,0,0,0];players().forEach(x=>c[x.t]++);const t=c.slice(0,R.tc).indexOf(Math.min(...c.slice(0,R.tc)));p={id,n:name||'لاعب',t,s:0,w:0,cn:Math.max(0,...players().map(x=>x.cn||0)),on:true,scr:!!scr,c:Math.min(...players().map(x=>x.c||0),99)%99};R.ps.push(p);if(!R.ch&&!p.scr)R.ch=id;if(!p.scr)joinMid(id)}push();return p},
+  add(id,name,scr,tk){let p=P(id);name=uniq(String(name||'').trim().slice(0,14),id);if(p){p.on=true;if(name)p.n=name}else{if(scr?R.ps.length-players().length>=4:players().length>=20)return null;R.tk[id]=tk||id;const c=[0,0,0,0];players().forEach(x=>c[x.t]++);const t=c.slice(0,R.tc).indexOf(Math.min(...c.slice(0,R.tc)));p={id,n:name||'لاعب',t,s:0,w:0,cn:Math.max(0,...players().map(x=>x.cn||0)),on:true,scr:!!scr,c:Math.min(...players().map(x=>x.c||0),99)%99};R.ps.push(p);if(!R.ch&&!p.scr)R.ch=id;if(!p.scr)joinMid(id)}push();return p},
   drop(id){if(P(id)){drop(id);push()}},
   online(id,x){const p=P(id);if(!p||p.on===x)return;p.on=x;if(!x){if(s&&s.p!=='res')game().check?.();settle()}push()},
   act(id,k,a,v){const p=P(id);if(!p||p.scr)return;if(Object.hasOwn(ALL,a)){ALL[a](p,v);if(P(id))settle();push();return}if(!s||s.p==='res'||k!==R.k||!s.ps.includes(id))return;game().act(id,a,v);push()},
