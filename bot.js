@@ -27,11 +27,14 @@ L.gass=L.gass.filter(x=>LIE[x.q]);
 // إجابات غلط بس معقولة لكل قائمة
 const NEAR=[['مساحة=','المكسيك/إندونيسيا/ليبيا/السودان'],['عربية','عمان/سوريا/الأردن/تونس'],['سكانا (٢٠٢٥)','اليابان/المكسيك/مصر/الفلبين'],['السياح','تايلاند/البرتغال/الإمارات/الصين'],['للنفط','النرويج/قطر/نيجيريا/ليبيا'],['للتمر','المغرب/ليبيا/الكويت/قطر'],['للقهوة','كينيا/اليمن/كوستاريكا/غواتيمالا'],['مناطق','القصيم/جازان/الباحة'],['مدن','أبها/الخبر/حائل/نجران'],['في العالم','المكسيك/إندونيسيا/السودان/ليبيا']];
 if(DEMO[2]){
-const A=demoApi,me=DEMO[1],no=['سارة','فهد','خالد'].indexOf(me),pick=a=>a[rnd(a.length)],sec=(a,b)=>Date.now()+(a+Math.random()*(b-a))*1000;
+const A=demoApi,me=DEMO[1],no=['سارة','فهد','خالد','ريم','سعود','لمى','ناصر'].indexOf(me),pick=a=>a[rnd(a.length)],sec=(a,b)=>Date.now()+(a+Math.random()*(b-a))*1000;
 let busy=0,key='',at=0,pen=0;
 // لو لمست شاشته يعطيك فرصة ٢٠ ثانية تلعب بداله، ثم يكمل هو
 addEventListener('pointerdown',e=>{if(e.target.closest('#stage button,#stage input,#stage canvas'))busy=Date.now()+20000},true);addEventListener('input',()=>{busy=Date.now()+20000},true);
 const block=t=>A.view().b?.find(b=>b[0]===t),src=(g,q)=>L[g].find(x=>x.q===q);
+// كذبة من نفس نوع السؤال للاعبين الزيادة
+const POOL=[['لون',['بني','رمادي','بنفسجي','أصفر','أزرق']],['دولة|أصل|الدولة',['الهند','تركيا','البرتغال','هولندا','الأرجنتين','كوريا']],['الحيوان|الطير',['الدب','الذيب','الحمامة','الغزال','الحصان']],['كم ',['٧٢','٢٥','٩','٤٥','١٠٠']],['تبيع|تصنع|انباع',['صابون','أقلام','ساعات','أثاث','ملابس']],['الكوكب',['المريخ','نبتون','أورانوس']],['الفاكهة',['التفاح','البرتقال','الكيوي','التين']],['وين',['حديقة','مطار','شارع','ملعب']]];
+const more=q=>{const p=POOL.find(x=>new RegExp(x[0]).test(q)),t=src('gass',q).r[0].split('~');return pick((p?p[1]:['ما أدري']).filter(x=>!t.includes(x)))};
 const said=()=>block('hints')?.[1]||[];
 const fits=(c,w,h)=>HINT[c][w].some(x=>judge(h,x)===2);
 function hint(){ // المواطن يلمّح من كلمته، والمندس يستنتج من تلميحات غيره
@@ -44,14 +47,14 @@ function accuse(){const [,card,c]=block('peek'),pk=block('pick')[2];if(!HINT[c]?
 function guess(){const used=said().flatMap(x=>x[1]),o=block('pick')[2];const all=Object.assign({},...Object.values(HINT));return o.map(([i,w])=>[i,used.filter(h=>all[w]?.some(x=>judge(h,x)===2)).length+Math.random()*.5]).sort((a,b)=>b[1]-a[1])[0][0]}
 function plan(){ // [مفتاح، تأخير من، إلى، فعل، يتكرر؟]
  const v=A.view();if(!v)return;
- if(v.lob)return v.lob.mine&&v.ps.length>3?['ch'+v.k,3,5,()=>A.act('!pick',pick(G).id)]:null;
+ if(v.lob)return v.lob.mine&&v.ps.length>1?['ch'+v.k,3,5,()=>A.act('!pick',pick(G).id)]:null;
  const q=(block('row')||block('h')||[])[1],btn=block('btn'),pk=block('pick'),pad=block('pad'),say=block('say');
  if(pad){const d=PIC[q];return d&&pen<d.length?['pad',.6,1.3,()=>A.stroke(d[pen++]),1]:null}
  if(say){
   if(block('hints'))return['hn'+v.k,4,8,()=>A.act('say',hint())];
   if(src('top10',q)){const open=src('top10',q).r.filter((_,i)=>!block('slots')[1][i]),n=NEAR.find(x=>q.includes(x[0]));return['t10'+q,8,18,()=>A.act('say',(Math.random()<.65&&open.length?pick(open):pick(n[1].split('/'))).split('~')[0]),1]}
-  if(src('feud',q)){const open=src('feud',q).r.filter((_,i)=>!block('slots')[1][i]);return['fd'+v.k,4,9,()=>A.act('say',Math.random()<.68&&open.length?pick(open).split('~')[0]:'ما أدري')]}
-  if(LIE[q])return['gs'+q,5,12,()=>A.act('say',LIE[q][no])];
+  if(src('feud',q)){const open=src('feud',q).r.filter((_,i)=>!block('slots')[1][i]);return['fd'+v.k,4,9,()=>A.act('say',Math.random()<.62&&open.length?pick(open).split('~')[0]:'ما أدري')]}
+  if(LIE[q])return['gs'+q,5,12,()=>A.act('say',LIE[q][no]||more(q))];
   if(block('watch')){const n=block('len'),fit=L.draw.map(x=>x.q).filter(w=>w.length===n?.[2]&&(!n[3]||w[0]===n[3]));return['gw'+v.k,n?.[3]?3:20,n?.[3]?12:38,()=>A.act('say',pick(fit.length?fit:['شجرة'])),1]}
   return}
  if(pk&&pk[3]==null){

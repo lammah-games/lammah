@@ -46,7 +46,8 @@ const B={
  say:(t,k)=>`<form class="say" data-a="say"><input class="field" aria-label="${esc(t)}" placeholder="${esc(t)}" maxlength="40" autocomplete="off" autocorrect="off" enterkeyhint="send" ${k==='num'?'inputmode="decimal"':''}><button class="btn">أرسل</button></form>`,
  slots:l=>`<ol class="slots" style="--n:${Math.ceil(l.length/2)}">${l.map((x,i)=>`<li class="${x?(x[1]?'got':'miss'):''}"><b>${num(i+1)}</b><span>${x?esc(x[0]):''}${x&&x[1]?`<small>${esc(x[1])}</small>`:''}</span></li>`).join('')}</ol>`,
  lies:l=>`<ul class="lies">${l.map(([t,by,w,ok])=>`<li class="${ok?'ok':''}"><b>${esc(t)}</b><span>${esc(by)}</span>${w?`<small>${ok?'اختاروها':'صدّقوها'}: ${esc(w)}</small>`:''}</li>`).join('')}</ul>`,
- xs:n=>`<div class="xs" role="img" aria-label="${num(n)} أخطاء من ٣">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><path d="M5 5l14 14M19 5L5 19"/></svg>`).join('')}</div>`,
+ xs:(n,m=3)=>`<div class="xs" role="img" aria-label="${num(n)} أخطاء من ${num(m)}">${Array.from({length:m},(_,i)=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><path d="M5 5l14 14M19 5L5 19"/></svg>`).join('')}</div>`,
+ sides:l=>`<div class="sides">${l.slice().sort((x,y)=>x[0]-y[0]).map(([t,n,ps,act,pts])=>`<div class="t${t} ${act?'act':''}"><p><b>${esc(n)}</b><b>${num(pts)}</b></p><p>${ps.map(([x,c])=>`<span class="${c?'cur':''}">${esc(x)}</span>`).join('')}</p></div>`).join('')}</div>`,
  how:(l,open)=>`<details class="how" ${open?'open':''}><summary>كيف نلعبها؟</summary><ol>${l.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></details>`,
  teams:(l,me,by)=>`<div class="teams">${l.map(([t,ps],i)=>`<button class="t${i}" data-a="!team" data-v="${i}" aria-pressed="${i===me}"><b>${esc(t)}</b><span>${ps.map(esc).join('، ')||'فاضي'}</span></button>`).join('')}</div><p class="hintp">اضغط الفريق اللي تبيه.${by?' <button class="link" data-a="!mix">وزّعنا عشوائي</button>':''}</p>`,
  sets:(l,by)=>`<div class="sets">${l.filter(o=>o[2].length>1).map(([k,t,o,c])=>`<div role="group" aria-label="${esc(t)}"><p>${esc(t)}</p><div class="opts">${by?o.map(([v,n,off])=>`<button data-a="!set" data-v="${esc(JSON.stringify([k,v]))}" aria-pressed="${v===c}" ${off?'disabled':''}>${esc(n)}</button>`).join(''):`<b>${esc(o.find(z=>z[0]===c)?.[1]??'')}</b>`}</div></div>`).join('')}</div>`,
@@ -80,7 +81,7 @@ function show(v,rem){const fresh=!V;V=v;clockEnd=v.end?Date.now()+rem:0;
  if(v.lob)lobbyView(v);else{if($('#lob'))app.innerHTML='';stage(v)}
  foot(v);message(v.msg);
  if(fresh&&role==='play'){const c=store('lammah-cus')||{};for(const g in c)if(c[g])act('!cus',{g,t:c[g]})}
- if(DEMO)parent.postMessage({demo:'turn',on:v.lob?v.lob.mine:v.b.some(b=>['btn','two','say','draft','pad'].includes(b[0])||(b[0]==='pick'&&b[3]==null))},'*')}
+ if(DEMO)parent.postMessage({demo:'turn',team:v.team??-1,on:v.lob?v.lob.mine:v.b.some(b=>['btn','two','say','draft','pad'].includes(b[0])||(b[0]==='pick'&&b[3]==null))},'*')}
 let seenMsg=0;function message(m){if(!m||m.i===seenMsg)return;seenMsg=m.i;$('#msg')?.remove();const d=document.createElement('div');d.id='msg';d.className='sun'+(m.t.length>40?' long':'');d.innerHTML='<p></p><span></span><button class="btn">سكّر</button>';d.children[0].textContent=m.n+':';d.children[1].textContent=m.t;d.lastChild.onclick=()=>d.remove();setTimeout(()=>d.remove(),8000);document.body.append(d);beep(660,.3,.15,'triangle')}
 const ICON={on:'<path d="M4 9v6h4l5 4V5L8 9zM17 9q2 3 0 6M20 6q4 6 0 12"/>',off:'<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>'};
 const bar=()=>`<div class="bar"><b id="ttl">الغرفة <bdi>${esc(code)}</bdi></b><button data-do="menu" aria-label="القائمة"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>`;
@@ -177,7 +178,7 @@ addEventListener('beforeunload',e=>{if(!DEMO&&E&&E.players().length>1)e.preventD
 addEventListener('hashchange',()=>{if(!role)home()});
 // رجوع بعد تحديث الصفحة
 const H=store('lammah-run'),M=store('lammah-me'),hc=location.hash.slice(1),fresh=x=>x&&Date.now()-x.at<3*36e5;
-if(DEMO){window.demoApi={view:()=>V,act,stroke:s=>{const k=+livePad()?.dataset.k;if(!k)return;ink.d.push(s);paint($('.pad canvas'),ink.d);lobby.send({e:'ink',op:'s',k,i:ink.d.length-1,s})}};if(DEMO[1]!=='tv'){const b=document.createElement('script');b.src='bot.js';document.head.append(b)}
+if(DEMO){addEventListener('message',e=>{if(e.source===parent&&e.data?.demo==='bye')mine?.send({e:'bye'})});window.demoApi={view:()=>V,act,stroke:s=>{const k=+livePad()?.dataset.k;if(!k)return;ink.d.push(s);paint($('.pad canvas'),ink.d);lobby.send({e:'ink',op:'s',k,i:ink.d.length-1,s})}};if(DEMO[1]!=='tv'){const b=document.createElement('script');b.src='bot.js';document.head.append(b)}
  store('lammah-name',DEMO[1]);if(DEMO[2])join(DEMO[2],uid(),DEMO[1]==='tv'?'':DEMO[1],DEMO[1]==='tv');else run(null,uid())}
 else if(fresh(H)&&H.R.code===hc)run(H.R,H.tk);else if(fresh(M)&&M.code===hc)join(M.code,M.tk,M.name,M.scr);else home();
 }

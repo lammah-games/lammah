@@ -7,8 +7,8 @@ p{margin:0}svg{display:block}[hidden]{display:none!important}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid currentColor;outline-offset:3px}
 ::selection{background:var(--ink);color:var(--milk)}
-.red{--b:#cc2d1c;--f:#fff6e6}.teal{--b:#0a5f63;--f:#fff6e6}.sun{--b:#ffc42b;--f:#2a1210}.plum{--b:#5a1f4a;--f:#fff6e6}.pink{--b:#ffb3a7;--f:#2a1210}.green{--b:#1b7339;--f:#fff6e6}.milk{--b:#fff6e6;--f:#2a1210}
-.red,.teal,.sun,.plum,.pink,.green,.milk{background:var(--b);color:var(--f)}
+.red{--b:#cc2d1c;--f:#fff6e6}.teal{--b:#0a5f63;--f:#fff6e6}.sun{--b:#ffc42b;--f:#2a1210}.plum{--b:#5a1f4a;--f:#fff6e6}.pink{--b:#ffb3a7;--f:#2a1210}.green{--b:#1b7339;--f:#fff6e6}.milk{--b:#fff6e6;--f:#2a1210}.blue{--b:#174f9e;--f:#fff}
+.red,.teal,.sun,.plum,.pink,.green,.blue,.milk{background:var(--b);color:var(--f)}
 #app{min-height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 /* الدخول */
 .join{display:grid;gap:14px;padding:18px 20px 0;overflow:hidden}
@@ -113,3 +113,5 @@ button.poster{display:flex;flex-direction:column;align-items:flex-start;justify-
 .teams .t0{background:#cc2d1c;color:#fff6e6}.teams .t1{background:#1763c6;color:#fff}.teams .t2{background:#ffc42b;color:#2a1210}.teams .t3{background:#1b7339;color:#fff6e6}
 .teams [aria-pressed=true]{border-color:var(--f);box-shadow:0 0 0 3px var(--b),0 0 0 6px var(--f)}.hintp{font-size:15px;margin-top:8px}
 .sets{display:grid;gap:12px;max-width:560px;margin-inline:auto;text-align:start}.sets p{font-weight:600;margin-bottom:4px}.sets .opts button{border-radius:12px;padding:4px 14px}.sets .opts button:disabled{opacity:.45;cursor:default}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:start}.sides div{border-radius:14px;padding:8px 12px;border:3px solid transparent;opacity:.72}.sides .t0{background:#cc2d1c;color:#fff6e6}.sides .t1{background:#1763c6;color:#fff}.sides .act{opacity:1;border-color:#ffc42b}
+.sides p{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:15px}.sides p:first-child{justify-content:space-between}.sides b{font:400 22px/1.3 Lalezar,sans-serif}.sides .cur{background:#ffc42b;color:#2a1210;border-radius:8px;padding:0 8px;font-weight:600}
