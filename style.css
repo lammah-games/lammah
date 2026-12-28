@@ -320,3 +320,4 @@ textarea{width:100%;min-height:120px;border:2px solid var(--line);border-radius:
 .acts6 button:only-child{grid-column:1/-1}
 @media(prefers-reduced-motion:reduce){.arw6 svg{animation:none}}
 .vault #card .opts [aria-pressed=true]{background:#ffc83d;color:#17131f}
+.say6.sent6{display:flex;align-items:center;justify-content:center;gap:6px;color:#08763c;font-weight:700;min-height:44px}.sent6 .ic{width:20px;height:20px}
