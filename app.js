@@ -116,7 +116,8 @@ function foot(v){ // يطلع بس إذا فيه تصويت شغال
  let h=$('#hb');const j=JSON.stringify(l);if(!l.length){h?.remove();return}if(!h){h=document.createElement('div');h.id='hb';app.append(h)}if(h._t===j)return;h._t=j;
  h.innerHTML=l.map(([x,ac,val,me])=>`<div><span>${esc(x)}</span><button data-a="${ac}" data-v="${esc(JSON.stringify(val))}">${me?'تراجع':'موافق'}</button></div>`).join('')}
 // ———— الأفعال
-let actN=0;const waiting={};
+let actN=Date.now(); // يبدأ من الوقت عشان ما تتكرر الأرقام بعد تحديث الصفحة، وإلا ينبلع الضغط
+const waiting={};
 function act(a,v){if(!V)return;const m={e:'act',i:++actN,k:V.k,a,v};if(E){E.act(me,m.k,a,v);return}mine.send(m);waiting[m.i]={m,n:0}}
 app.addEventListener('click',e=>{
  const q=e.target.closest('[data-pen]');if(q){const v=q.dataset.pen,k=+q.closest('.pad').dataset.k;if(v==='u')ink.d.pop();else if(v==='x')ink.d.length=0;else if(v==='w'){pen[1]=pen[1]>.02?.012:.035;q.innerHTML=ic(pen[1]>.02?'thick':'thin')}else{pen[0]=v;document.querySelectorAll('[data-pen^="#"]').forEach(b=>b.setAttribute('aria-pressed',b===q))}if(v==='u'||v==='x'){paint($('.pad canvas'),[...base,...ink.d]);if(one)document.querySelectorAll('.two2 button').forEach(b=>b.disabled=true);if(k)lobby.send({e:'ink',op:'all',k,d:ink.d});keepInk()}return}
