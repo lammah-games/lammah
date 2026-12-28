@@ -87,6 +87,7 @@ L.meen=L.meen.filter(x=>SAY[x.q]);
 const NEAR=[['مدن في العالم','مومباي/مكسيكو سيتي/بكين/نيويورك'],['مطارات','باريس/جدة/سنغافورة/أمستردام'],['أولمبياد طوكيو','كندا/البرازيل/إسبانيا/مصر'],['أصغر','البحرين/سنغافورة/لوكسمبورغ/قطر'],['آسيوية سكانا','تايلاند/العراق/السعودية/كوريا الجنوبية'],['أوروبية سكانا','بلجيكا/السويد/البرتغال/اليونان'],['أمريكا الجنوبية','المكسيك/بنما/سورينام/كوبا'],['آسيوية مساحة','اليمن/أفغانستان/اليابان/تايلاند'],['تصنيعا للسيارات','تركيا/فرنسا/كندا/إيران'],['منتخبات','هولندا/السويد/السعودية/البرتغال'],['أفريقيا مساحة','مصر/موريتانيا/نيجيريا/تنزانيا'],['عربية سكانا','الأردن/ليبيا/الإمارات/لبنان'],['أفريقيا سكانا','المغرب/غانا/أنغولا/تونس'],['اقتصادات','روسيا/كوريا الجنوبية/السعودية/المكسيك'],['لغات','الألمانية/اليابانية/التركية/الأردية'],['أولمبياد','روسيا/البرازيل/كندا/إسبانيا'],['تراث عالمي','اليابان/مصر/اليونان/تركيا'],['مساحة=','المكسيك/إندونيسيا/ليبيا/السودان'],['عربية','عمان/سوريا/الأردن/تونس'],['سكانا (٢٠٢٥)','اليابان/المكسيك/مصر/الفلبين'],['السياح','تايلاند/البرتغال/الإمارات/الصين'],['للنفط','النرويج/قطر/نيجيريا/ليبيا'],['للتمر','المغرب/ليبيا/الكويت/قطر'],['للقهوة','كينيا/اليمن/كوستاريكا/غواتيمالا'],['مناطق','القصيم/جازان/الباحة'],['مدن','أبها/الخبر/حائل/نجران'],['في العالم','المكسيك/إندونيسيا/السودان/ليبيا']];
 // كود نيمز في التجربة يلعب بالكلمات اللي الكمبيوتر يفهمها بس
 globalThis.DEMO_SPY=Object.keys(ASSOC);
+globalThis.DEMO_TALK=true;globalThis.DEMO_FORGE=Object.keys(PIC);
 if(DEMO[2]){
 const A=demoApi,me=DEMO[1],no=['سارة','فهد','خالد','ريم','سعود','لمى','ناصر'].indexOf(me),pick=a=>a[rnd(a.length)],sec=(a,b)=>Date.now()+(a+Math.random()*(b-a))*1000;
 let busy=0,key='',at=0,pen=0;
@@ -130,6 +131,30 @@ function vote5(v){const w=block('wb'),bl=v.b.filter(b=>['asks','chips','cards'].
  if(w){const c=block('clue'),up=w[1].filter(x=>x[2]).length;if(cs!==c[2]){cs=c[2];cu=up}const st=o.find(x=>x[0]==='st'),b=word5();return st&&(up-cu>=c[3]||b[0][1]<1)?V('st',3,6):['w5'+v.k,5,11,()=>A.act('v',word5()[0][0])]}
  if(q){const L5=QL.flat().find(x=>x[0]===q),ok=o.find(x=>x[2]==='asks'&&x[3][1]===L5?.[1]),l=o.filter(x=>x[2]==='asks'&&!['no','off'].includes(x[3][2]));return['q5'+v.k,6,12,()=>A.act('v',(ok&&Math.random()<.55?ok:pick(l))[0])]}
  const l=o.filter(x=>x[2]==='chips'||(!bl.some(b=>b[0]==='chips')&&x[2]==='asks'));return['c5'+v.k+l.length,6,11,()=>A.act('v',pick(l)[0])]}
+// ———— البنك والمزور والجزيرة. DEMO_TALK يخلي الكلام اللي ينقال بصوت عالي يطلع مكتوب في التجربة
+let seen6=null,do6=[],k6=0;
+function solve6(k,l,c){ // c المعلومتين، وإذا ناقصة يخمّن
+ if(k==='wire'){const o=l[2].filter(x=>c.every(a=>!a||a.includes(x)));return pick(o.length?o:l[2])}
+ if(k==='cam'){const o=[...new Set(c.flatMap(a=>a||[]))];while(o.length<4){const x=rnd(9);if(!o.includes(x))o.push(x)}return o.slice(0,4).sort()}
+ if(k==='badge'){const o=l[2].map((f,i)=>[i,f]).filter(([,f])=>c.every(a=>!a||(a[0]==='t'?f.slice(0,2):f.slice(2)).join()===a.slice(1).join()));return pick(o.length?o:[[rnd(9)]])[0]}
+ if(k==='run')return path6(c.flatMap(a=>a?a[1]:[]))||[29,0];
+ const o=Array.from({length:l[2]},()=>rnd(k==='safe'?20:3));c.forEach(a=>a?.forEach(([i,x])=>o[i]=x));return o}
+function plan6(v){
+ const lk=block('lock'),ev=block('evid'),il=block('isl')?.[1],gl=block('gal'),fr=block('frame'),pad=block('pad');
+ if(lk){const c=block('asks6')[1].map(x=>x[1]),full=c.every(Boolean);return['lk'+v.k+lk[3]+full,full?6:24,full?16:32,()=>A.act('try',solve6(lk[1],lk,block('asks6')[1].map(x=>x[1])))]}
+ if(ev&&ev[3]&&ev[4]==null){const o=ev[2].filter(x=>x[3]!==me6()),t=o[0],r=x=>x[1]/(x[2]||1),sure=ev[1].length>2&&r(t)>.55&&(!o[1]||r(t)-r(o[1])>.08);return['ev'+v.k,6,16,()=>A.act('acc',sure||Math.random()<.12?t[3]:'skip')]}
+ if(fr){seen6=fr[1];return null}
+ if(pad&&seen6&&/زوّر/.test(block('row')?.[1])){if(k6!==v.k){k6=v.k;const m=unpack6(seen6),j=.012+Math.random()*.03,dx=(Math.random()-.5)*.06,dy=(Math.random()-.5)*.06,z=.9+Math.random()*.2;do6=m.map(s=>({c:Math.random()<.93?s.c:'#1763c6',w:s.w,p:s.p.map((x,i)=>Math.min(.98,Math.max(.02,(x-.5)*z+.5+(i%2?dy:dx)+(Math.random()-.5)*j*.5)))})).filter(()=>Math.random()<.95)}
+  return['fs'+v.k,9,30,()=>A.act('sub',do6)]}
+ if(pad&&/^ارسم: /.test(block('row')?.[1])&&block('row')[1].slice(6)in PIC)return['fo'+v.k,12,34,()=>A.act('sub',PIC[block('row')[1].slice(6)])];
+ if(gl&&gl[2]&&gl[3]==null){const m=unpack6(seen6),P=l=>l.flatMap(s=>s.p),d=(a,b)=>{const x=P(a),y=P(b);let t=Math.abs(x.length-y.length)*.02;for(let i=0;i<Math.min(x.length,y.length);i+=6)t+=Math.abs(x[i]-y[i]);return t},o=gl[1].map((x,i)=>[i,d(m,unpack6(x[0]))]).filter(x=>x[0]!==gl[4]).sort((a,b)=>a[1]-b[1]);return['gl'+v.k,6,16,()=>A.act('gal',Math.random()<.45?o[0][0]:pick(o)[0])]}
+ if(il?.can.length){const bt=v.b.find(b=>b[0]==='btn'&&b[1]==='lock');if(!bt)return il.mv?null:['sh'+v.k,3,8,()=>A.act('go',pick(il.can)[0])];if(bt[3]==='alt')return null;
+  const mePos=il.at.find(a=>a[0]===il.me)?.[2],bad=il.cr.includes(mePos),mv=il.can.filter(c=>c[1]!=='p'&&!il.cr.includes(c[0])),pu=il.can.filter(c=>c[1]==='p'),near=mv.filter(c=>c[1]==='m'),ed=k=>HEX6.filter(([a,b])=>{const[q,r]=k.split(',').map(Number);return il.T.includes((q+a)+','+(r+b))&&!il.cr.includes((q+a)+','+(r+b))}).length;
+  if(k6!==v.k){k6=v.k;do6=[1]}
+  if(do6.length)return['im'+v.k,3,11,()=>{do6=[];const best=[...near].sort((a,b)=>ed(b[0])-ed(a[0])+Math.random()-.5);if(bad){const c=best[0]||mv[0]||pu[0];if(c)A.act('go',c[0])}else if(pu.length&&Math.random()<.5)A.act('go',pick(pu)[0]);else if(pu.length&&Math.random()<.25)A.act('st6','a');else if(il.nut&&near.some(c=>c[0]===il.nut))A.act('go',il.nut);else if(best.length&&Math.random()<.45)A.act('go',best[0][0])}];
+  return['il'+v.k,1,4,()=>A.act('lock')]}
+ return null}
+const me6=()=>A.view().me;
 function plan5(v){const q=block('q')?.[1],B5=t=>block(t);
  if(B5('cluein'))return['cl'+v.k,6,11,()=>A.act('clue',clue5())];
  const x=vote5(v);if(x)return x;
@@ -151,7 +176,7 @@ function plan(){ // [مفتاح، تأخير من، إلى، فعل، يتكرر
  if(v.outs&&v.t)return['out',1.2,2.6,()=>A.act('!out')]; // نورة طلعت من اللعبة، فالكمبيوتر يلحقها عشان ترجعون للألعاب
  if(v.lob)return v.lob.mine&&v.ps.length>1?['ch'+v.k,3,5,()=>A.act('!pick',pick(G).id)]:null;
  const q=(block('row')||block('h')||[])[1],btn=block('btn'),pk=block('pick'),pad=block('pad'),say=block('say');
- const p5=plan5(v);if(p5)return p5;if(block('bids'))return null;
+ const p6=plan6(v);if(p6)return p6;const p5=plan5(v);if(p5)return p5;if(block('bids'))return null;
  if(pad){const d=PIC[q];return d&&pen<d.length?['pad',.6,1.3,()=>A.stroke(d[pen++]),1]:null}
  if(block('one')){const[,k,pic]=block('one'),w=block('peek')[1];return['on'+k,1.2,3,()=>{const s=line1(w,pic);A.stroke(s);A.act('sub',[s])}]}
  if(block('five')){const l=block('let')[1],f=document.querySelector('[data-five]'),e=f&&[...f.querySelectorAll('input')].find(x=>!x.value);return e?['fv'+l+v.k,7,17,()=>{const f=document.querySelector('[data-five]'),i=[...f.querySelectorAll('input')],n=i.findIndex(x=>!x.value);if(n>=0)i[n].value=pick(DIC[l][n])},1]:f?['fs'+l+v.k,1,3,()=>f.requestSubmit()]:null}

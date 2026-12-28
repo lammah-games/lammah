@@ -74,9 +74,10 @@ const B={
  len:t=>`<p class="fb">${esc(t)}</p>`,cup:()=>`<div class="cup">${art('cup')}</div>`,score:bars,code:c=>`<div class="tvin"><div class="qr">${qr()}</div><div class="code5">${esc(c)}</div></div>`,
  people:l=>`<ul class="people">${l.map(p=>`<li class="${p.on?'':'off'}">${face(p.n)}<span>${esc(p.n)}</span></li>`).join('')}</ul>`};
 Object.assign(B,VIEW5({app,esc,face,ic,act:(a,v)=>act(a,v),beep:(...x)=>beep(...x),end:()=>clockEnd}));
+const V6=VIEW6({app,esc,face,ic,act:(a,v)=>act(a,v),beep:(...x)=>beep(...x),end:()=>clockEnd,paint:(c,d)=>paint(c,d)});Object.assign(B,V6.B);MORPH5.push(...V6.morph);
 let slotsSeen=[];
 const party=()=>{const d=document.createElement('div');d.className='party';d.innerHTML=Array.from({length:44},(_,i)=>`<i style="--x:${rnd(100)};--d:${rnd(90)/100}s;--t:${2.2+rnd(18)/10}s;--r:${rnd(720)-360}deg;background:${AVC[i%8]}"></i>`).join('');document.body.append(d);setTimeout(()=>d.remove(),5200)};
-function mount(el,b){const[t,x]=b;
+function mount(el,b){const[t,x]=b;V6.mount(el,b);
  if(t==='still')paint(el.querySelector('canvas'),cleanInk(x));
  if(t==='pad'||t==='one'){base=t==='one'?cleanInk(b[2]):[];one=t==='one'?b[3]:null;if(ink.k!==+x||!+x){const o=+x&&store('lammah-ink');ink={k:+x,d:o&&o.c===code&&o.k===+x?cleanInk(o.d):[]};if(ink.d.length)lobby.send({e:'ink',op:'all',k:+x,d:ink.d})}cur=null;paint(el.querySelector('canvas'),[...base,...ink.d]);if(+x)lobby.send({e:'ink',op:'req',k:+x})}
  if(t==='watch'||t==='pic'){base=t==='pic'?cleanInk(b[2]):[];one=null;if(t==='pic'&&!+x){paint(el.querySelector('canvas'),base);return}if(ink.k!==+x)ink={k:+x,d:[]};if(!ink.d.length)askInk();repaint()}
@@ -87,7 +88,7 @@ function mount(el,b){const[t,x]=b;
 let fitK=null,fitZ=1;function fit(all){const st=$('#stage');if(role!=='screen'||!st)return;const over=z=>{st.style.zoom=z;return st.scrollHeight>st.clientHeight+1||st.scrollWidth>st.clientWidth+1};
  const max=all||fitK!==V.k?Math.max(1,Math.min(innerHeight/620,innerWidth/1000)):fitZ;fitK=V.k;fitZ=max;if(!over(max))return;let a=.3,b=max;for(let i=0;i<8;i++){const m=(a+b)/2;over(m)?b=m:a=m}fitZ=a;st.style.zoom=a}
 addEventListener('resize',()=>V&&fit(1));document.fonts?.ready.then(()=>V&&fit(1));
-const LIVE=['cluein','line','scene','stack','one','five','say','draft','pad','pick','btn','two']; // تتجدد مع كل مرحلة، وتبقى مكانها لو تغير غيرها
+const LIVE=['lock','cluein','line','scene','stack','one','five','say','draft','pad','pick','btn','two']; // تتجدد مع كل مرحلة، وتبقى مكانها لو تغير غيرها
 function stage(v){let st=$('#stage');if(!st){app.innerHTML=bar()+'<div class="card" id="card"><span class="fuse"></span><div class="stage" id="stage"></div></div>';st=$('#stage');slotsSeen=[]}
  const cd=$('#card');if(cd.dataset.k!==String(v.k)){if(cd.dataset.k&&!cur){cd.classList.remove('deal');void cd.offsetWidth;cd.classList.add('deal')}if(cd.dataset.k&&!cur&&scrollY)scrollTo(0,0);cd.dataset.k=v.k}
  app.className=v.c+(role==='screen'?' screen':'');document.body.style.background=getComputedStyle(app).backgroundColor;document.querySelector('meta[name=theme-color]').content=getComputedStyle(app).getPropertyValue('--b');
@@ -106,7 +107,7 @@ function show(v,rem){const fresh=!V;V=v;const ce=v.end?Date.now()+rem:0;if(Math.
  if(v.lob)lobbyView(v);else{if($('#lob'))app.innerHTML='';stage(v);fit()}
  foot(v);message(v.msg);
  if(fresh&&role==='play'){const c=store('lammah-cus')||{};for(const g in c)if(c[g])act('!cus',{g,t:c[g]})}
- if(DEMO)parent.postMessage({demo:'turn',me:v.me,team:v.team??-1,lob:!!v.lob,on:v.lob?v.lob.mine:v.b.some(b=>['btn','two','say','draft','pad','one','five','cluein','bids'].includes(b[0])||(['asks','chips','wb'].includes(b[0])&&b[b[0]==='wb'?2:1]&&b[3]==null)||(['line','scene'].includes(b[0])&&b[b[0]==='line'?2:3]===1)||(b[0]==='pick'&&b[3]==null))},'*')}
+ if(DEMO)parent.postMessage({demo:'turn',me:v.me,team:v.team??-1,lob:!!v.lob,on:v.lob?v.lob.mine:v.b.some(b=>['btn','two','say','draft','pad','one','five','cluein','bids'].includes(b[0])||(['asks','chips','wb'].includes(b[0])&&b[b[0]==='wb'?2:1]&&b[3]==null)||(['line','scene'].includes(b[0])&&b[b[0]==='line'?2:3]===1)||(b[0]==='pick'&&b[3]==null)||b[0]==='lock'||(b[0]==='evid'&&b[3]&&b[4]==null)||(b[0]==='gal'&&b[2]&&b[3]==null)||(b[0]==='isl'&&b[1].can.length&&!b[1].mv))},'*')}
 let seenMsg=0;function message(m){if(!m||m.i===seenMsg)return;seenMsg=m.i;$('#msg')?.remove();const d=document.createElement('div');d.id='msg';d.className='night'+(m.t.length>40?' long':'');d.innerHTML='<p></p><span></span><button class="btn">سكّر</button>';d.children[0].textContent=m.n+':';d.children[1].textContent=m.t;d.lastChild.onclick=()=>d.remove();setTimeout(()=>d.remove(),8000);document.body.append(d);beep(660,.3,.15,'triangle')}
 const bar=()=>`<div class="bar"><b id="ttl">الغرفة <bdi>${esc(code)}</bdi></b><button data-do="menu" aria-label="القائمة">${ic('menu')}</button></div>`;
 function foot(v){ // يطلع بس إذا فيه تصويت شغال
