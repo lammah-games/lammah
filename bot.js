@@ -141,19 +141,14 @@ function solve6(k,l,c){ // c المعلومتين، وإذا ناقصة يخمّ
  const o=Array.from({length:l[2]},()=>rnd(k==='safe'?20:3));c.forEach(a=>a?.forEach(([i,x])=>o[i]=x));return o}
 function plan6(v){
  if(v.b.some(b=>b[0]==='teach'))return['tc'+v.k,1,4,()=>A.act('know')];
- const lk=block('lock'),ev=block('evid'),il=block('isl')?.[1],gl=block('gal'),fr=block('frame'),pad=block('pad');
+ const lk=block('lock'),ev=block('evid'),gl=block('gal'),fr=block('frame'),pad=block('pad');
  if(lk){const c=block('asks6')[1].map(x=>x[1]),full=c.every(Boolean);return['lk'+v.k+lk[3]+full,full?6:24,full?16:32,()=>A.act('try',solve6(lk[1],lk,block('asks6')[1].map(x=>x[1])))]}
  if(ev&&ev[3]&&ev[4]==null){const o=ev[2].filter(x=>x[3]!==me6()),t=o[0],r=x=>x[1]/(x[2]||1),sure=ev[1].length>2&&r(t)>.55&&(!o[1]||r(t)-r(o[1])>.08);return['ev'+v.k,6,16,()=>A.act('acc',sure||Math.random()<.12?t[3]:'skip')]}
  if(fr){seen6=fr[1];return null}
- if(pad&&seen6&&/زوّر/.test(block('row')?.[1])){if(k6!==v.k){k6=v.k;const m=unpack6(seen6),j=.012+Math.random()*.03,dx=(Math.random()-.5)*.06,dy=(Math.random()-.5)*.06,z=.9+Math.random()*.2;do6=m.map(s=>({c:Math.random()<.93?s.c:'#1763c6',w:s.w,p:s.p.map((x,i)=>Math.min(.98,Math.max(.02,(x-.5)*z+.5+(i%2?dy:dx)+(Math.random()-.5)*j*.5)))})).filter(()=>Math.random()<.95)}
+ if(pad&&seen6&&/زوّر|مرة ثانية/.test(block('row')?.[1])){if(k6!==v.k){k6=v.k;const m=unpack6(seen6),j=.012+Math.random()*.03,dx=(Math.random()-.5)*.06,dy=(Math.random()-.5)*.06,z=.9+Math.random()*.2;do6=m.map(s=>({c:Math.random()<.93?s.c:'#1763c6',w:s.w,p:s.p.map((x,i)=>Math.min(.98,Math.max(.02,(x-.5)*z+.5+(i%2?dy:dx)+(Math.random()-.5)*j*.5)))})).filter(()=>Math.random()<.95)}
   return['fs'+v.k,9,30,()=>A.act('sub',do6)]}
  if(pad&&/^ارسم: /.test(block('row')?.[1])&&block('row')[1].slice(6)in PIC)return['fo'+v.k,12,34,()=>A.act('sub',PIC[block('row')[1].slice(6)])];
  if(gl&&gl[2]&&gl[3]==null){const m=unpack6(seen6),P=l=>l.flatMap(s=>s.p),d=(a,b)=>{const x=P(a),y=P(b);let t=Math.abs(x.length-y.length)*.02;for(let i=0;i<Math.min(x.length,y.length);i+=6)t+=Math.abs(x[i]-y[i]);return t},o=gl[1].map((x,i)=>[i,d(m,unpack6(x[0]))]).filter(x=>x[0]!==gl[4]).sort((a,b)=>a[1]-b[1]);return['gl'+v.k,6,16,()=>A.act('gal',Math.random()<.45?o[0][0]:pick(o)[0])]}
- if(il?.can.length){const bt=v.b.find(b=>b[0]==='btn'&&b[1]==='lock');if(!bt)return il.mv?null:['sh'+v.k,3,8,()=>A.act('go',pick(il.can)[0])];if(bt[3]==='alt')return null;
-  const mePos=il.at.find(a=>a[0]===il.me)?.[2],bad=il.cr.includes(mePos),mv=il.can.filter(c=>c[1]!=='p'&&!il.cr.includes(c[0])),pu=il.can.filter(c=>c[1]==='p'),near=mv.filter(c=>c[1]==='m'),ed=k=>HEX6.filter(([a,b])=>{const[q,r]=k.split(',').map(Number);return il.T.includes((q+a)+','+(r+b))&&!il.cr.includes((q+a)+','+(r+b))}).length;
-  if(k6!==v.k){k6=v.k;do6=[1]}
-  if(do6.length)return['im'+v.k,3,11,()=>{do6=[];const best=[...near].sort((a,b)=>ed(b[0])-ed(a[0])+Math.random()-.5);if(bad){const c=best[0]||mv[0]||pu[0];if(c)A.act('go',c[0])}else if(pu.length&&Math.random()<.5)A.act('go',pick(pu)[0]);else if(pu.length&&Math.random()<.25)A.act('st6','a');else if(il.nut&&near.some(c=>c[0]===il.nut))A.act('go',il.nut);else if(best.length&&Math.random()<.45)A.act('go',best[0][0])}];
-  return['il'+v.k,1,4,()=>A.act('lock')]}
  return null}
 const me6=()=>A.view().me;
 function plan5(v){const q=block('q')?.[1],B5=t=>block(t);
