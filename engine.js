@@ -27,7 +27,7 @@ function Engine(io,saved){
  const enter=(p,sec)=>{R.k++;s.p=p;s.end=sec?now()+sec*1000*(io.slow||1):0;arm()};
  const arm=()=>{clearTimeout(timer);if(s?.mark&&s.p!=='res'&&now()<s.end){timer=setTimeout(()=>{s.mark=0;s.hl=true;arm();push()},Math.max(0,s.mark-now()));return}if(R.te&&(!s||s.p==='res')){timer=setTimeout(()=>{late();push()},Math.max(0,R.te-now())+300);return}if(!s)return;const t=s.p==='run'&&s.boom?s.boom:s.end;if(t)timer=setTimeout(()=>{game().time?.();push()},Math.max(0,t-now())+(s.boom?0:s.g==='kharban'||s.g==='harf'?2500:700))};
  // نهاية جولة: تطلع النتيجة ثواني، ثم الجولة اللي بعدها لحالها، وبعد آخر جولة منصة الفوز
- const finish=(...b)=>{s.res=b;delete s.boom;delete s.mark;R.sk={};R.rd={};if(s.g==='koora'||s.g==='gass')return podium();R.te=now()+12000*(io.slow||1);enter('res',0)};
+ const finish=(...b)=>{s.res=b;delete s.boom;delete s.mark;R.sk={};R.rd={};if(['koora','gass','same'].includes(s.g))return podium();R.te=now()+12000*(io.slow||1);enter('res',0)};
  const podium=()=>{const rows=board().map(x=>x.slice(0,2)),top=rows[0]?.[1]||0;let win=[];
   if(top>0){if(R.teams){const t=Array.from({length:R.tc},(_,i)=>i).filter(i=>R.ts[i]===top);win=t.map(i=>`الفريق ${TEAMS[i]}`);players().forEach(p=>t.includes(p.t)&&p.w++)}else{const w=players().filter(p=>p.s===top&&!R.out[p.id]);w.forEach(p=>p.w++);win=w.map(p=>p.n)}}
   R.fin={g:R.g,rows,win};s=R.st=null;R.k++;R.rd={};R.sk={};wait(20)};
@@ -323,9 +323,9 @@ GAMES.fake={...GAMES.dakheel, // كل واحد خط واحد بالدور على
  const big=()=>Math.max(1,...Array.from({length:R.tc},(_,t)=>players().filter(p=>p.t===t&&!R.out[p.id]).length));
  const each=n=>n<3?8:n<5?5:n<7?4:n<10?3:n<15?2:1; // رسمات كل واحد
  // الهدف: اللعبة الوحدة جلسة كاملة، تقريبا ثلث ساعة إلى نص ساعة
- const rounds=(id,n)=>id==='draw'?each(n)*(R.teams?big()*R.tc:n):id==='feud'?2*Math.min(6,Math.max(4,big())):id==='dakheel'||id==='fake'?(n>8?6:Math.max(6,n)):id==='koora'||id==='gass'?1:id==='top10'?FIX.top10:id==='harf'?8:id==='meen'?(n>5?6:8):3;
+ const rounds=(id,n)=>id==='draw'?each(n)*(R.teams?big()*R.tc:n):id==='feud'?2*Math.min(6,Math.max(4,big())):id==='dakheel'||id==='fake'?(n>8?6:Math.max(6,n)):['koora','gass','same','war'].includes(id)?1:FIX[id]&&id!=='top10'?FIX[id]:id==='top10'?FIX.top10:id==='harf'?8:id==='meen'?(n>5?6:8):3;
  const many=(n,w)=>n===2?w[2]:`${num(n)} ${n>10?w[1]:w[0]}`,J=['جولات','جولة','جولتين'];
- const plan=(id,n)=>{const k=rounds(id,n);return id==='draw'?`${many(k,['رسمات','رسمة','رسمتين'])}، كل واحد يرسم ${each(n)===2?'مرتين':each(n)===1?'مرة':num(each(n))+' مرات'}${k>each(n)*n?' على الأقل':''}`:id==='feud'?`${many(k,J)}، ${many(k/2,J)} لكل فريق`:id==='koora'||id==='gass'?`${num(FIX[id])} سؤال`:id==='top10'?`${num(FIX.top10)} قوائم`:many(k,J)};
+ const plan=(id,n)=>{const k=rounds(id,n);return id==='draw'?`${many(k,['رسمات','رسمة','رسمتين'])}، كل واحد يرسم ${each(n)===2?'مرتين':each(n)===1?'مرة':num(each(n))+' مرات'}${k>each(n)*n?' على الأقل':''}`:id==='feud'?`${many(k,J)}، ${many(k/2,J)} لكل فريق`:['koora','gass','same'].includes(id)?`${num(FIX[id])} سؤال`:PL5[id]?`${num(id==='war'?TURNS5:FIX[id])} ${PL5[id]}`:id==='top10'?`${num(FIX.top10)} قوائم`:many(k,J)};
  const spread=()=>[...mix(players().filter(p=>p.on)),...mix(players().filter(p=>!p.on))].forEach((p,i)=>p.t=i%R.tc);
  const holes=()=>Array.from({length:R.tc},(_,t)=>t).some(t=>!live().some(p=>p.t===t));
  const useTeams=()=>{const n=opt('teams',R.g)||1,tc=R.tc;R.teams=n>1;if(R.teams){R.tc=n;if(tc!==n||!R.split||players().some(p=>p.t>=n)){spread();R.split=true}}};
@@ -360,7 +360,7 @@ GAMES.fake={...GAMES.dakheel, // كل واحد خط واحد بالدور على
   else if((s||(R.g&&!R.fin))&&live().length<minOf(R.g))return lobby();
   settle()}
  function drop(id){R.ps=R.ps.filter(p=>p.id!==id);delete R.tk[id];delete last[id];delete R.kk[id];for(const m of[R.sk,R.rd,R.out,...Object.values(R.kk)])delete m[id];pullOut(id)}
- const MID=['harf','meen','koora','gass','top10','feud','draw'];
+ const MID=['harf','meen','koora','gass','top10','feud','draw','war','spy','same','scene'];
  const joinMid=id=>{if(s&&s.p!=='res'&&MID.includes(s.g)&&!s.ps.includes(id)){s.ps.push(id);s.gs?.push(id)}};
  function view(id){
   const p=P(id),pid=p&&!p.scr?id:null,n=live().length,b={k:R.k,me:pid,msg:R.msg,code:R.code,c:'milk',end:0,ps:players().map(x=>({id:x.id,n:x.n,w:x.w,on:x.on}))};
@@ -386,6 +386,7 @@ GAMES.fake={...GAMES.dakheel, // كل واحد خط واحد بالدور على
  const minOf=id=>MIN[id]||1;
  // اسمين نفس الشي ما ينفرق بينهم في التصويت، فالثاني ياخذ رقم. الشاشات ما تنحسب من الـ٢٠
  const uniq=(n,id)=>{const has=x=>R.ps.some(p=>p.id!==id&&!p.scr&&norm(p.n)===norm(x));if(!n||!has(n))return n;let i=2;while(has(`${n.slice(0,11)} ${num(i)}`))i++;return`${n.slice(0,11)} ${num(i)}`};
+ Object.assign(GAMES,FIVE({R,io,P,nm,on,list,team,give,enter,arm,finish,draw,pending,names,left,fb,fbk,feed,opt,now,pull,most,board,get s(){return s}}));
  const api={R,view,push,minOf,mine,board,players,seq:id=>seq[id]||0,
   join(tk,name,scr){if(R.ban.includes(tk))return null;const id=Object.keys(R.tk).find(i=>R.tk[i]===tk);return api.add(id||`p${++R.n}`,name,scr,tk)},
   add(id,name,scr,tk){let p=P(id);name=uniq(String(name||'').trim().slice(0,14),id);if(p){p.on=true;if(name)p.n=name}else{if(scr?R.ps.length-players().length>=4:players().length>=20)return null;R.tk[id]=tk||id;const c=[0,0,0,0];players().forEach(x=>c[x.t]++);const t=c.slice(0,R.tc).indexOf(Math.min(...c.slice(0,R.tc)));p={id,n:name||'لاعب',t,s:0,w:0,cn:Math.max(0,...players().map(x=>x.cn||0)),on:true,scr:!!scr,c:Math.min(...players().map(x=>x.c||0),99)%99};R.ps.push(p);if(!R.ch&&!p.scr)R.ch=id;if(!p.scr)joinMid(id)}push();return p},
@@ -399,7 +400,8 @@ GAMES.fake={...GAMES.dakheel, // كل واحد خط واحد بالدور على
 // إعدادات كل لعبة: [المفتاح، العنوان، الخيارات، الافتراضي]
 const TM=['teams','كيف نلعب؟',[[1,'كل واحد لحاله'],[2,'فريقين'],[3,'٣ فرق'],[4,'٤ فرق']],1];
 // الألعاب اللي يلعبها الكل بنفس الوقت: هاتريك وسقها عليهم وتوب ١٠. الباقي في rounds()
-const FIX={koora:25,gass:15,top10:10}; // أسئلة أو قوائم اللعبة الوحدة
+const PL5={war:'دور',spy:'لوحات',market:'غرض',scene:'قضايا'};
+const FIX={koora:25,gass:15,top10:10,same:30,spy:5,market:16,scene:10}; // أسئلة أو قوائم اللعبة الوحدة
 const SETS={
  draw:()=>[TM,['x','محاولات التخمين',[[3,'٣ لكل واحد'],[5,'٥']],5],['t','وقت الرسم',[[50,'٥٠ ثانية'],[80,'٨٠'],[120,'١٢٠']],80],['hint','المساعدة',[[1,'أول حرف بنص الوقت'],[0,'بدون']],1]],
  dakheel:()=>[['laps','الأسئلة قبل التصويت',[[1,'سؤال'],[2,'سؤالين'],[3,'٣'],[4,'٤']],3],['cat','الفئة',['عشوائي',...CATS].map(c=>[c,c]),'عشوائي'],['t','وقت الجواب',[[25,'٢٥ ثانية'],[45,'٤٥'],[70,'٧٠']],45]],
@@ -409,8 +411,13 @@ const SETS={
  koora:()=>[TM,['t','وقت السؤال',[[10,'١٠ ثواني'],[15,'١٥'],[25,'٢٥']],15]],
  top10:()=>[TM,['x','الغلطات المسموحة',[[3,'٣ لكل واحد'],[5,'٥']],5],['t','وقت القائمة',[[60,'دقيقة'],[80,'٨٠ ثانية'],[120,'دقيقتين']],80]],
  gass:()=>[['t','وقت كتابة الكذبة',[[30,'٣٠ ثانية'],[45,'٤٥'],[70,'٧٠']],45]],
- feud:()=>[['x','الأخطاء المسموحة',[[2,'غلطتين'],[3,'٣'],[4,'٤']],3],['t','وقت الجواب',[[15,'١٥ ثانية'],[25,'٢٥'],[40,'٤٠']],25],['teams','الفرق',[[2,'فريقين']],2]]};
+ feud:()=>[['x','الأخطاء المسموحة',[[2,'غلطتين'],[3,'٣'],[4,'٤']],3],['t','وقت الجواب',[[15,'١٥ ثانية'],[25,'٢٥'],[40,'٤٠']],25],['teams','الفرق',[[2,'فريقين']],2]],
+ war:()=>[['t','وقت السؤال',[[15,'١٥ ثانية'],[22,'٢٢'],[35,'٣٥']],22],['c','وقت اختيار المنطقة',[[25,'٢٥ ثانية'],[40,'٤٠'],[60,'دقيقة']],40],['teams','الفرق',[[2,'فريقين']],2]],
+ spy:()=>[['t','وقت التلميح',[[60,'دقيقة'],[90,'دقيقة ونص'],[150,'دقيقتين ونص']],90],['g','وقت التخمين',[[45,'٤٥ ثانية'],[75,'دقيقة وربع'],[120,'دقيقتين']],75],['teams','الفرق',[[2,'فريقين']],2]],
+ market:()=>[['t','العد بعد كل زيادة',[[4,'٤ ثواني'],[6,'٦'],[9,'٩']],6]],
+ same:()=>[['t','وقت الجواب',[[20,'٢٠ ثانية'],[30,'٣٠'],[45,'٤٥']],30]],
+ scene:()=>[TM,['s','وقت الصورة',[[7,'٧ ثواني'],[10,'١٠'],[15,'١٥']],10],['t','وقت السؤال',[[10,'١٠ ثواني'],[15,'١٥'],[25,'٢٥']],15]]};
 const FC=['#17131f','#e11d48','#1d6ff2','#0a9a4b','#f97316','#8b2be2','#00a3a3','#92400e','#ec4899','#65a30d','#64748b','#ca8a04']; // ألوان الرسامين
-const MIN={fake:3,harf:2,meen:3,draw:2,gass:2,feud:2,charades:2,sound:2,taboo:2,head:2,khayrok:2,kathab:2,bomb:2,kharban:3,dakheel:3};
+const MIN={war:2,spy:4,market:3,same:3,scene:2,fake:3,harf:2,meen:3,draw:2,gass:2,feud:2,charades:2,sound:2,taboo:2,head:2,khayrok:2,kathab:2,bomb:2,kharban:3,dakheel:3};
 // يقبل بس خطوط سليمة وبحجم معقول
 const cleanInk=d=>{let t=0;const o=[];for(const k of(Array.isArray(d)?d:[]).slice(0,400)){if(!k||!Array.isArray(k.p)||!/^#[0-9a-f]{6}$/i.test(k.c))continue;const p=k.p.slice(0,4000).map(Number).filter(Number.isFinite).map(x=>+Math.min(1,Math.max(0,x)).toFixed(3));if(p.length%2)p.pop();if(p.length<2)continue;t+=p.length;if(t>16000)break;o.push({c:k.c,w:Math.min(.1,Math.max(.002,+k.w||.012)),p})}return o};

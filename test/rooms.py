@@ -14,10 +14,11 @@ with P() as p:
     a.click(".poster:has(h2:text-is('المندس'))");W();[ (x.click('[data-a="!ready"]'),W(120)) for x in pg];W()
     words=[x.inner_text('.ft') for x in pg];print('one impostor',words.count('أنت المندس'),'same word',len(set(words)))
     [(x.click('[data-a=ok]'),W(120)) for x in pg];W()
-    for q in range(2):
+    for q in range(8):
+        if not a.locator('.say input').count():break
         for i,x in enumerate(pg):
-            x.fill('.say input','سري'+'ابتثجحخد'[q*4+i]*2);x.click('.say .btn');W(250)
-            if i<3:print('leak' if any('سري'+'ابتثجحخد'[q*4+i]*2 in y.inner_text('#stage') for y in pg if y is not x) else 'hidden',end=' ')
+            x.fill('.say input','سر'+chr(0x628+q)+'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'[(q*4+i)%28]*2);x.click('.say .btn');W(250)
+            if i<3:print('leak' if any('سر'+chr(0x628+q)+'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'[(q*4+i)%28]*2 in y.inner_text('#stage') for y in pg if y is not x) else 'hidden',end=' ')
         W(300);print('revealed',[y.locator('.hints li').count() for y in pg]);[(x.click('[data-a=ok]'),W(120)) for x in pg];W()
     imp=words.index('أنت المندس');nm=['نورة','سارة','فهد','خالد']
     pg[0].click('[data-peek]');print('peek',pg[0].inner_text('[data-peek]')==words[0])
@@ -28,9 +29,9 @@ with P() as p:
     # اللي فتح الغرفة يطلع
     menu(a,'leave');a.click('dialog [value=y]');W(1500);r=pg[1:];print('creator left',a.locator('#jf').count(),'others alive',[x.locator('#stage .blk').count()>0 for x in r],tv.locator('#stage .blk').count()>0)
     [(x.click('[data-a="!ready"]'),W(120)) for x in r if x.locator('[data-a="!ready"]').count()];W(300);print('round 3',r[2].inner_text('#ttl'),'|',[x.locator('[data-a=ok]').count() for x in r])
-    r[1].reload();W(900);r[0].on('dialog',lambda d:d.accept());r[0].reload();W(1300);print('reload both',[x.locator('#stage .blk').count()>0 for x in r])
+    r[1].reload();W(900);r[0].on('dialog',lambda d:d.accept());r[0].reload();W(4000);print('reload both',[x.locator('#stage .blk').count()>0 for x in r])
     # إخراج: اثنين ضد واحد
     menu(r[0],'who') if False else None
     r[0].click('[data-do=menu]');r[0].click('.menu [data-m=who]');r[0].click('.menu [data-m=kick]:has-text("خالد")');W(300);print('kick prompt',r[1].inner_text('#hb').replace('\n',' '),'target sees',r[2].locator('#hb').count());r[1].click('#hb button');W(900);print('kicked',r[2].locator('#jf').count())
     r[0].click('[data-do=menu]');r[0].click('.menu [data-m=x]')
-    menu(r[1],'msg');r[1].fill('dialog textarea','العشا جاهز');r[1].click('dialog [value=y]');W(300);print('msg',r[0].locator('#msg').count(),tv.locator('#msg').count());print('w',[x.evaluate('document.documentElement.scrollWidth') for x in r[:2]],'ERR',er)
+    menu(r[1],'msg');r[1].fill('dialog textarea','العشا جاهز');r[1].click('dialog [value=y]');W(1200);print('msg',r[0].locator('#msg').count(),tv.locator('#msg').count());print('w',[x.evaluate('document.documentElement.scrollWidth') for x in r[:2]],'ERR',er)

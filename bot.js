@@ -85,6 +85,8 @@ const SAY={'وش أغرب شي تخاف منه؟':['صوت المكيف إذا �
 L.meen=L.meen.filter(x=>SAY[x.q]);
 // إجابات غلط بس معقولة لكل قائمة
 const NEAR=[['مدن في العالم','مومباي/مكسيكو سيتي/بكين/نيويورك'],['مطارات','باريس/جدة/سنغافورة/أمستردام'],['أولمبياد طوكيو','كندا/البرازيل/إسبانيا/مصر'],['أصغر','البحرين/سنغافورة/لوكسمبورغ/قطر'],['آسيوية سكانا','تايلاند/العراق/السعودية/كوريا الجنوبية'],['أوروبية سكانا','بلجيكا/السويد/البرتغال/اليونان'],['أمريكا الجنوبية','المكسيك/بنما/سورينام/كوبا'],['آسيوية مساحة','اليمن/أفغانستان/اليابان/تايلاند'],['تصنيعا للسيارات','تركيا/فرنسا/كندا/إيران'],['منتخبات','هولندا/السويد/السعودية/البرتغال'],['أفريقيا مساحة','مصر/موريتانيا/نيجيريا/تنزانيا'],['عربية سكانا','الأردن/ليبيا/الإمارات/لبنان'],['أفريقيا سكانا','المغرب/غانا/أنغولا/تونس'],['اقتصادات','روسيا/كوريا الجنوبية/السعودية/المكسيك'],['لغات','الألمانية/اليابانية/التركية/الأردية'],['أولمبياد','روسيا/البرازيل/كندا/إسبانيا'],['تراث عالمي','اليابان/مصر/اليونان/تركيا'],['مساحة=','المكسيك/إندونيسيا/ليبيا/السودان'],['عربية','عمان/سوريا/الأردن/تونس'],['سكانا (٢٠٢٥)','اليابان/المكسيك/مصر/الفلبين'],['السياح','تايلاند/البرتغال/الإمارات/الصين'],['للنفط','النرويج/قطر/نيجيريا/ليبيا'],['للتمر','المغرب/ليبيا/الكويت/قطر'],['للقهوة','كينيا/اليمن/كوستاريكا/غواتيمالا'],['مناطق','القصيم/جازان/الباحة'],['مدن','أبها/الخبر/حائل/نجران'],['في العالم','المكسيك/إندونيسيا/السودان/ليبيا']];
+// كود نيمز في التجربة يلعب بالكلمات اللي الكمبيوتر يفهمها بس
+globalThis.DEMO_SPY=Object.keys(ASSOC);
 if(DEMO[2]){
 const A=demoApi,me=DEMO[1],no=['سارة','فهد','خالد','ريم','سعود','لمى','ناصر'].indexOf(me),pick=a=>a[rnd(a.length)],sec=(a,b)=>Date.now()+(a+Math.random()*(b-a))*1000;
 let busy=0,key='',at=0,pen=0;
@@ -111,12 +113,45 @@ function line1(w,pic){const mk=p=>({c:'#17131f',w:.014,p}),o=FPIC[w];if(o){const
 function accuse2(){const w=block('peek')[1],pk=block('pick')[2],o=FPIC[w];if(!o||Math.random()<.35)return pick(pk)[0];const all=o.flat(),pic=block('pic')[2],col=Object.fromEntries(block('order')[1].map(([n,c])=>[n,c]));
  return pk.map(([i,n])=>{const l=pic.filter(k=>k.c===col[n]).flatMap(k=>[k.p.slice(0,2),k.p.slice(-2)]);return[i,l.reduce((a,p)=>a+near(all.length?p:[0,0],all),0)/(l.length||1)+Math.random()*.03]}).sort((a,b)=>b[1]-a[1])[0][0]}
 function guess(){const used=said().flatMap(x=>x[1]),o=block('pick')[2];const all=Object.assign({},...Object.values(HINT));return o.map(([i,w])=>[i,used.filter(h=>all[w]?.flat().some(x=>judge(h,x)===2)).length+Math.random()*.5]).sort((a,b)=>b[1]-a[1])[0][0]}
+// ———— الألعاب الخمس
+const AS5={},INV5={};for(const w in ASSOC){AS5[w]=new Set(ASSOC[w].map(stem5));for(const c of ASSOC[w])(INV5[c]??=[]).push(w)}
+const NM=['نورة','سارة','فهد','خالد','ريم','سعود','لمى','ناصر'];let ph=null,cs='',cu=0;
+function clue5(){const b=block('wb')[1].filter(x=>!x[2]).map(x=>[x[0],x[1]]),t=block('idc')[1],used=new Set(A.view().b.flatMap(x=>x[0]==='logs'?x[1].map(y=>stem5(y[1])):[]));
+ const bad=c=>b.some(([w])=>stem5(w)===stem5(c)||nz5(w).includes(nz5(c))||nz5(c).includes(nz5(w)));
+ const l=Object.keys(INV5).filter(c=>!bad(c)&&!used.has(c)&&!cl0.has(stem5(c))).map(c=>{const h=b.filter(([w])=>AS5[w]?.has(stem5(c))),n=h.filter(x=>x[1]===t).length;return[c,n,n*2-h.filter(x=>x[1]===1-t).length*4-h.filter(x=>x[1]===2).length*1.5-(h.some(x=>x[1]===3)?20:0)+Math.random()*.5]}).filter(x=>x[1]).sort((a,b)=>b[2]-a[2]);
+ const x=l[0]||['شي'+pick(['حلو','كبير','قديم','غريب']),1];cl0.add(stem5(x[0]));return[x[0],x[1]]}
+const cl0=new Set;
+function word5(){const[,,c]=block('clue'),b=block('wb')[1],k=stem5(c),key=Object.keys(ASSOC).find(w=>stem5(w)===k);return b.map((x,i)=>[i,x[2]?-9:(AS5[x[0]]?.has(k)?5:0)+(key?[...AS5[key]].filter(y=>AS5[x[0]]?.has(y)).length:0)+Math.random()*.5]).sort((a,b)=>b[1]-a[1])}
+// صوت الفريق: الكمبيوتر يمشي مع اللي قبله في القائمة، ونورة أولهم
+function vote5(v){const w=block('wb'),bl=v.b.filter(b=>['asks','chips','cards'].includes(b[0])&&b[1]==='v');if(!bl.length&&w?.[2]!=='v')return null;
+ const o=[...bl.flatMap(b=>b[2].map(x=>[x[0],b[0]==='cards'?x[4]:b[0]==='asks'?x[3]:x[4],b[0],x])),...(w?.[2]==='v'?w[1].map((x,i)=>[i,x[3],'wb',x]):[])],mine=o.find(x=>x[1]?.includes(me))?.[0],lead=NM.slice(0,no+1).map(n=>o.find(x=>x[1]?.includes(n))).find(Boolean),V=(x,a,b)=>['v5'+v.k+x,a,b,()=>A.act('v',x)];
+ if(lead&&lead[0]!==mine)return V(lead[0],1.2,2.6);if(mine!==undefined)return null;
+ const q=block('q')?.[1];
+ if(w){const c=block('clue'),up=w[1].filter(x=>x[2]).length;if(cs!==c[2]){cs=c[2];cu=up}const st=o.find(x=>x[0]==='st'),b=word5();return st&&(up-cu>=c[3]||b[0][1]<1)?V('st',3,6):['w5'+v.k,5,11,()=>A.act('v',word5()[0][0])]}
+ if(q){const L5=QL.flat().find(x=>x[0]===q),ok=o.find(x=>x[2]==='asks'&&x[3][1]===L5?.[1]),l=o.filter(x=>x[2]==='asks'&&!['no','off'].includes(x[3][2]));return['q5'+v.k,6,12,()=>A.act('v',(ok&&Math.random()<.55?ok:pick(l))[0])]}
+ const l=o.filter(x=>x[2]==='chips'||(!bl.some(b=>b[0]==='chips')&&x[2]==='asks'));return['c5'+v.k+l.length,6,11,()=>A.act('v',pick(l)[0])]}
+function plan5(v){const q=block('q')?.[1],B5=t=>block(t);
+ if(B5('cluein'))return['cl'+v.k,6,11,()=>A.act('clue',clue5())];
+ const x=vote5(v);if(x)return x;
+ if(B5('say')?.[2]==='num'){const n=NUMQ.find(x=>x[0]===q)?.[1]||50;return['nm'+q,5,11,()=>A.act('say',String(Math.max(1,Math.round(n*(.6+Math.random()*.8)))))]}
+ const lot=B5('lot'),sc=B5('scene');
+ if(lot&&v.b.some(b=>b[0]==='btn'&&b[1]==='ok'))return['mk'+v.k,3,7,()=>A.act('ok')];
+ if(B5('bids')){const it=ITEMS.find(i=>i[1]===lot[1]),h=B5('tip')?.[2]||[],w=h.map(t=>it[5].includes(t)?340:it[6].includes(t)?70:170),e=w.reduce((a,b)=>a+b,0)/(w.length||1)*(.7+((no*37+v.k*13)%10)/16),p=+B5('price')[1],can=B5('bids')[1].filter(b=>b[1]&&p+b[0]<=e).map(b=>b[0]);
+  if(!can.length)return B5('talk')[1][0][2]&&h.length?['tk'+v.k,2,6,()=>A.act(Math.random()<.5?'bad':'good')]:null;return['bd'+v.k+'_'+p,1.6,4.8,()=>A.act('bid',Math.random()<.65?can[0]:pick(can))]}
+ if(B5('stack')){const val=B5('val')[1];return['ow'+v.k,4,8,()=>val>150||Math.random()<.2?A.act('take'):A.act('sell',rnd(3))]}
+ const sm=q&&L.same.find(x=>x.q===q);if(sm&&B5('say'))return['sm'+q,5,14,()=>{const l=sm.r.map(x=>x.split('~')[0]);A.act('say',Math.random()<.75?l[rnd(Math.min(3,l.length))]:pick(l))}];
+ if(sc&&!sc[3]){ph=sc;return null}
+ if(sc?.[3]===1){const C=WIT.list[sc[1]],a=ph?.[2],z=sc[2],k=a&&(Object.keys(C.ch).find(k=>JSON.stringify(a[k])!==JSON.stringify(z[k]))||'p'+a.P.findIndex((x,i)=>JSON.stringify(x)!==JSON.stringify(z.P[i])));return['sc'+v.k,5,13,()=>A.act('ch',a&&Math.random()<.55?k:pick(Object.keys(C.ch)))]}
+ if(B5('line')?.[2]){const t=B5('p')[1],a=ph?.[2].P.find(x=>t.includes(x.g)),i=a?B5('line')[1].findIndex(x=>x.c===a.c&&x.h===a.h):-1;return['ln'+v.k,4,11,()=>A.act('sus',i>=0&&Math.random()<.55?i:rnd(6))]}
+ if(B5('asks')?.[1]==='ans'){const S=ph?.[2],C=S&&WIT.list[ph[1]],r=S&&[...C.qs(S),...WIT.pq(S.P)].find(x=>x[0]===q)?.[1],l=B5('asks')[2],o=l.find(x=>x[1]===r);return['sq'+v.k,3,9,()=>A.act('ans',(o&&Math.random()<.6?o:pick(l))[0])]}
+ return null}
 function plan(){ // [مفتاح، تأخير من، إلى، فعل، يتكرر؟]
  const v=A.view();if(!v)return;
  if(v.out)return v.outs?null:['in',1,2,()=>A.act('!in')];
  if(v.outs&&v.t)return['out',1.2,2.6,()=>A.act('!out')]; // نورة طلعت من اللعبة، فالكمبيوتر يلحقها عشان ترجعون للألعاب
  if(v.lob)return v.lob.mine&&v.ps.length>1?['ch'+v.k,3,5,()=>A.act('!pick',pick(G).id)]:null;
  const q=(block('row')||block('h')||[])[1],btn=block('btn'),pk=block('pick'),pad=block('pad'),say=block('say');
+ const p5=plan5(v);if(p5)return p5;if(block('bids'))return null;
  if(pad){const d=PIC[q];return d&&pen<d.length?['pad',.6,1.3,()=>A.stroke(d[pen++]),1]:null}
  if(block('one')){const[,k,pic]=block('one'),w=block('peek')[1];return['on'+k,1.2,3,()=>{const s=line1(w,pic);A.stroke(s);A.act('sub',[s])}]}
  if(block('five')){const l=block('let')[1],f=document.querySelector('[data-five]'),e=f&&[...f.querySelectorAll('input')].find(x=>!x.value);return e?['fv'+l+v.k,7,17,()=>{const f=document.querySelector('[data-five]'),i=[...f.querySelectorAll('input')],n=i.findIndex(x=>!x.value);if(n>=0)i[n].value=pick(DIC[l][n])},1]:f?['fs'+l+v.k,1,3,()=>f.requestSubmit()]:null}

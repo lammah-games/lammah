@@ -73,25 +73,27 @@ const B={
  hints:l=>`<ul class="hints">${l.map(([n,h,cur])=>`<li class="${cur?'cur':''}"><b>${face(n)}${esc(n)}</b><span>${h.length?h.map(esc).join('، '):cur?'يكتب…':''}</span></li>`).join('')}</ul>`,
  len:t=>`<p class="fb">${esc(t)}</p>`,cup:()=>`<div class="cup">${art('cup')}</div>`,score:bars,code:c=>`<div class="tvin"><div class="qr">${qr()}</div><div class="code5">${esc(c)}</div></div>`,
  people:l=>`<ul class="people">${l.map(p=>`<li class="${p.on?'':'off'}">${face(p.n)}<span>${esc(p.n)}</span></li>`).join('')}</ul>`};
+Object.assign(B,VIEW5({app,esc,face,ic,act:(a,v)=>act(a,v),beep:(...x)=>beep(...x),end:()=>clockEnd}));
 let slotsSeen=[];
 const party=()=>{const d=document.createElement('div');d.className='party';d.innerHTML=Array.from({length:44},(_,i)=>`<i style="--x:${rnd(100)};--d:${rnd(90)/100}s;--t:${2.2+rnd(18)/10}s;--r:${rnd(720)-360}deg;background:${AVC[i%8]}"></i>`).join('');document.body.append(d);setTimeout(()=>d.remove(),5200)};
 function mount(el,b){const[t,x]=b;
  if(t==='still')paint(el.querySelector('canvas'),cleanInk(x));
  if(t==='pad'||t==='one'){base=t==='one'?cleanInk(b[2]):[];one=t==='one'?b[3]:null;if(ink.k!==+x||!+x){const o=+x&&store('lammah-ink');ink={k:+x,d:o&&o.c===code&&o.k===+x?cleanInk(o.d):[]};if(ink.d.length)lobby.send({e:'ink',op:'all',k:+x,d:ink.d})}cur=null;paint(el.querySelector('canvas'),[...base,...ink.d]);if(+x)lobby.send({e:'ink',op:'req',k:+x})}
  if(t==='watch'||t==='pic'){base=t==='pic'?cleanInk(b[2]):[];one=null;if(t==='pic'&&!+x){paint(el.querySelector('canvas'),base);return}if(ink.k!==+x)ink={k:+x,d:[]};if(!ink.d.length)askInk();repaint()}
+ if(t==='scene'&&el.firstChild.dataset.hit)el.querySelectorAll(`[data-k="${el.firstChild.dataset.hit}"]`).forEach(x=>x.classList.add('hit'));if(t==='wb'&&b[4]>=0)beep(b[1][b[4]][1]===3?110:560,.3,.2,'triangle');if(t==='scene'&&b[4]&&b[3]===2)el.querySelectorAll(`[data-k="${CSS.escape(b[4])}"]`).forEach(x=>x.classList.add('me'));
  if(t==='boom')blast();if(t==='xs'&&x)beep(150,.5,.25);if(t==='score')beep(880,.25,.15,'triangle');if(t==='cup')party();
  if(t==='slots'){el.querySelectorAll('li').forEach((l,i)=>{if(x[i]&&!slotsSeen[i])l.classList.add('new')});slotsSeen=x.map(Boolean)}if(t==='fb')beep(260,.15,.1)}
 // شاشة العرض: محد ينزل فيها، فالمحتوى يكبر لين يعبيها ويصغر لين تكفيه. وفي نفس المرحلة يصغر بس، عشان ما يتنطط
 let fitK=null,fitZ=1;function fit(all){const st=$('#stage');if(role!=='screen'||!st)return;const over=z=>{st.style.zoom=z;return st.scrollHeight>st.clientHeight+1||st.scrollWidth>st.clientWidth+1};
  const max=all||fitK!==V.k?Math.max(1,Math.min(innerHeight/620,innerWidth/1000)):fitZ;fitK=V.k;fitZ=max;if(!over(max))return;let a=.3,b=max;for(let i=0;i<8;i++){const m=(a+b)/2;over(m)?b=m:a=m}fitZ=a;st.style.zoom=a}
 addEventListener('resize',()=>V&&fit(1));document.fonts?.ready.then(()=>V&&fit(1));
-const LIVE=['one','five','say','draft','pad','pick','btn','two']; // تتجدد مع كل مرحلة، وتبقى مكانها لو تغير غيرها
+const LIVE=['cluein','line','scene','stack','one','five','say','draft','pad','pick','btn','two']; // تتجدد مع كل مرحلة، وتبقى مكانها لو تغير غيرها
 function stage(v){let st=$('#stage');if(!st){app.innerHTML=bar()+'<div class="card" id="card"><span class="fuse"></span><div class="stage" id="stage"></div></div>';st=$('#stage');slotsSeen=[]}
  const cd=$('#card');if(cd.dataset.k!==String(v.k)){if(cd.dataset.k&&!cur){cd.classList.remove('deal');void cd.offsetWidth;cd.classList.add('deal')}if(cd.dataset.k&&!cur&&scrollY)scrollTo(0,0);cd.dataset.k=v.k}
  app.className=v.c+(role==='screen'?' screen':'');document.body.style.background=getComputedStyle(app).backgroundColor;document.querySelector('meta[name=theme-color]').content=getComputedStyle(app).getPropertyValue('--b');
- const keep=v.b.map(b=>JSON.stringify(b)+(LIVE.includes(b[0])&&!(b[0]==='pad'&&+b[1])?'#'+v.k:''));
+ const keep=v.b.map(b=>MORPH5.includes(b[0])?b[0]+'#'+v.k:JSON.stringify(b)+(LIVE.includes(b[0])&&!(b[0]==='pad'&&+b[1])?'#'+v.k:''));
  for(const c of[...st.children])if(!keep.includes(c._k))c.remove();
- v.b.forEach((b,i)=>{if(st.children[i]?._k===keep[i])return;const el=document.createElement('div');el.className='blk';el._k=keep[i];if(b[0]==='draft')el._sug=b[1];el.innerHTML=B[b[0]]?B[b[0]](...b.slice(1)):'';st.insertBefore(el,st.children[i]||null);mount(el,b)});
+ v.b.forEach((b,i)=>{const o=st.children[i];if(o?._k===keep[i]){if(MORPH5.includes(b[0])){const j=JSON.stringify(b);if(o._j!==j){o._j=j;const n=document.createElement('div');n.innerHTML=B[b[0]](...b.slice(1));if(b[0]==='price'){n.firstChild.classList.add('jump');o.replaceChildren(n.firstChild);beep(660,.06,.1)}else morph5(o.firstChild,n.firstChild)}}return}const el=document.createElement('div');el.className='blk';el._k=keep[i];el._j=JSON.stringify(b);if(b[0]==='draft')el._sug=b[1];el.innerHTML=B[b[0]]?B[b[0]](...b.slice(1)):'';st.insertBefore(el,st.children[i]||null);mount(el,b)});
  while(st.children.length>v.b.length)st.lastChild.remove();
  tick()}
 const five=f=>[...f.querySelectorAll('input')].map(i=>i.value);
@@ -104,7 +106,7 @@ function show(v,rem){const fresh=!V;V=v;const ce=v.end?Date.now()+rem:0;if(Math.
  if(v.lob)lobbyView(v);else{if($('#lob'))app.innerHTML='';stage(v);fit()}
  foot(v);message(v.msg);
  if(fresh&&role==='play'){const c=store('lammah-cus')||{};for(const g in c)if(c[g])act('!cus',{g,t:c[g]})}
- if(DEMO)parent.postMessage({demo:'turn',me:v.me,team:v.team??-1,lob:!!v.lob,on:v.lob?v.lob.mine:v.b.some(b=>['btn','two','say','draft','pad','one','five'].includes(b[0])||(b[0]==='pick'&&b[3]==null))},'*')}
+ if(DEMO)parent.postMessage({demo:'turn',me:v.me,team:v.team??-1,lob:!!v.lob,on:v.lob?v.lob.mine:v.b.some(b=>['btn','two','say','draft','pad','one','five','cluein','bids'].includes(b[0])||(['asks','chips','wb'].includes(b[0])&&b[b[0]==='wb'?2:1]&&b[3]==null)||(['line','scene'].includes(b[0])&&b[b[0]==='line'?2:3]===1)||(b[0]==='pick'&&b[3]==null))},'*')}
 let seenMsg=0;function message(m){if(!m||m.i===seenMsg)return;seenMsg=m.i;$('#msg')?.remove();const d=document.createElement('div');d.id='msg';d.className='night'+(m.t.length>40?' long':'');d.innerHTML='<p></p><span></span><button class="btn">سكّر</button>';d.children[0].textContent=m.n+':';d.children[1].textContent=m.t;d.lastChild.onclick=()=>d.remove();setTimeout(()=>d.remove(),8000);document.body.append(d);beep(660,.3,.15,'triangle')}
 const bar=()=>`<div class="bar"><b id="ttl">الغرفة <bdi>${esc(code)}</bdi></b><button data-do="menu" aria-label="القائمة">${ic('menu')}</button></div>`;
 function foot(v){ // يطلع بس إذا فيه تصويت شغال
@@ -119,9 +121,9 @@ function act(a,v){if(!V)return;const m={e:'act',i:++actN,k:V.k,a,v};if(E){E.act(
 app.addEventListener('click',e=>{
  const q=e.target.closest('[data-pen]');if(q){const v=q.dataset.pen,k=+q.closest('.pad').dataset.k;if(v==='u')ink.d.pop();else if(v==='x')ink.d.length=0;else if(v==='w'){pen[1]=pen[1]>.02?.012:.035;q.innerHTML=ic(pen[1]>.02?'thick':'thin')}else{pen[0]=v;document.querySelectorAll('[data-pen^="#"]').forEach(b=>b.setAttribute('aria-pressed',b===q))}if(v==='u'||v==='x'){paint($('.pad canvas'),[...base,...ink.d]);if(one)document.querySelectorAll('.two2 button').forEach(b=>b.disabled=true);if(k)lobby.send({e:'ink',op:'all',k,d:ink.d});keepInk()}return}
  const d=e.target.closest('[data-do]');if(d){DO[d.dataset.do]?.(d.dataset.v,d);return}
- const t=e.target.closest('button[data-a]');if(!t||t.busy)return;t.busy=1;setTimeout(()=>t.busy=0,500);
+ const t=e.target.closest('button[data-a],path[data-a]');if(!t||t.busy)return;t.busy=1;setTimeout(()=>t.busy=0,500);
  if(t.dataset.ink){t.closest('.pad').done=1;act('sub',ink.d);return}
- if(t.hasAttribute('aria-pressed'))t.parentNode.classList.contains('pick')&&t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));
+ if(t.hasAttribute('aria-pressed'))(t.parentNode.classList.contains('pick')||t.parentNode.classList.contains('asks'))&&t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));
  act(t.dataset.a,t.dataset.v?JSON.parse(t.dataset.v):undefined)});
 app.addEventListener('click',e=>{const f=e.target.closest('[data-flip]');if(!f)return;const o=f.classList.toggle('on');f.querySelector('.ft').setAttribute('aria-hidden',!o);f.querySelector('.bk').setAttribute('aria-hidden',o);beep(o?520:340,.12,.12,'triangle')});
 app.addEventListener('keydown',e=>{const f=e.target.closest?.('[data-five]');if(!f||e.key!=='Enter')return;const l=[...f.querySelectorAll('input')],i=l.indexOf(e.target);if(i>=0&&i<l.length-1){e.preventDefault();l[i+1].focus()}});
