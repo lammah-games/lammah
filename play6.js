@@ -133,7 +133,7 @@ function SIX(K){
    if(s.p==='copy')return me&&!(p in s.a)?[['row',p===A.by?'ارسم لوحتك مرة ثانية':'زوّرها من ذاكرتك'],['pad',0]]:[['clk'],['h',me?'نسختك جاهزة':`الكل يرسم لوحة ${nm(A.by)} من ذاكرته`],left(pending(s.ps,s.a))];
    const own=s.g6.findIndex(x=>x[0]===p);
    return[['row',p===A.by?'وين لوحتك؟':`أي وحدة رسمتها يد ${nm(A.by)}؟`],...(p===A.by?[['p','أنت الرسام، ما تصوّت. لا تضحك!']]:me?[['p',own>=0?'نسختك عليها علامة، وما تقدر تختارها.':`اضغط اللي تحسها شغل ${nm(A.by)}.`]]:[]),['gal',s.g6.map((x,i)=>[x[1],i===own?p===A.by?'لوحتك':'نسختك':'',0,[]]),me&&p!==A.by?1:0,s.v[p]??null,own],...(p in s.v||!me||p===A.by?[left(pending(s.ps.filter(i=>i!==A.by),s.v))]:[])]},
-  look(){const s=S();s.a={};s.o=R.fq.shift();enter('look',opt('l'))},
+  look(){const s=S();s.a={};s.o=R.fq.shift();enter('look',5)},
   act(p,a,v){const s=S();
    if((s.p==='org'||s.p==='copy')&&a==='sub'&&Array.isArray(v)&&!(p in s.a)){s.a[p]=pack6(v,s.ps.length>8?340:700);this.check()}
    else if(s.p==='vote'&&a==='gal'&&p!==s.o.by&&s.g6[v]&&s.g6[v][0]!==p){s.v[p]=v;this.check()}},
