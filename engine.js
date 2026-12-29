@@ -16,7 +16,7 @@ const NEED={trivia:2,koora:2,top10:3,feud:3};
 const parseMine=(g,text)=>(text||'').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>line(s.replace(/،/g,g.need?'/':'،'))).filter(o=>o.q&&(!g.need||o.r.length>=(NEED[g.id]||1))&&(!g.num||!isNaN(toNum(o.r[0])))&&(g.id!=='scramble'||(o.q.length>3&&!/\s/.test(o.q)))).map(o=>({q:o.q.slice(0,120),r:o.r.slice(0,10).map(x=>x.slice(0,60))}));
 
 function Engine(io,saved){
- const R=saved||{code:io.code,pub:io.pub||null,tk:{},ban:[],ps:[],n:0,kk:{},sk:{},rd:{},out:{},seen:{},cfg:{},ch:null,rn:0,rt:0,fin:null,te:0,teams:false,tc:2,ts:[0,0,0,0],g:null,st:null,k:0,used:{},cus:{},msg:null};
+ const R=saved||{code:io.code,pub:io.pub||null,tk:{},ban:[],ps:[],n:0,kk:{},sk:{},rd:{},out:{},seen:{},cfg:{},ch:null,rn:0,rt:0,fin:null,te:0,teams:false,tc:2,ts:[0,0,0,0],g:null,st:null,k:0,used:io.used||{},cus:{},msg:null};
  let timer,s=R.st;
  const now=()=>Date.now();
  const P=id=>R.ps.find(p=>p.id===id),nm=id=>P(id)?.n||'لاعب طلع',on=id=>!!P(id)?.on;

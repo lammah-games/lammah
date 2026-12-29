@@ -344,3 +344,4 @@ textarea{width:100%;min-height:120px;border:2px solid var(--line);border-radius:
 #shelf>.plus6,#lob .plus6{margin:12px 14px;max-width:756px}.plus6 p{font-size:14px;line-height:1.7}@media(min-width:784px){#shelf>.plus6,#lob .plus6{margin-inline:auto}}
 .plus6 .btn{background:#350718;color:#ffe9ea}
 @media(max-width:350px){.swb .ic{display:none}.bar .swb{padding:0 6px}.bar{gap:7px}}
+@media(max-height:820px){#app:not(.screen) .cup .pic{width:112px;height:112px}}
