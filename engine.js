@@ -25,7 +25,7 @@ function Engine(io,saved){
  const team=id=>P(id)?.t??0;
  const give=(id,x)=>{const p=P(id);if(!p)return;p.s+=x;s.d[id]=(s.d[id]||0)+x;if(R.teams)R.ts[p.t]+=x};
  const enter=(p,sec)=>{R.k++;s.p=p;s.end=sec?now()+sec*1000*(io.slow||1):0;arm()};
- const arm=()=>{clearTimeout(timer);if(s?.mark&&s.p!=='res'&&now()<s.end){timer=setTimeout(()=>{s.mark=0;s.hl=true;arm();push()},Math.max(0,s.mark-now()));return}if(R.te&&(!s||s.p==='res')){timer=setTimeout(()=>{late();push()},Math.max(0,R.te-now())+300);return}if(!s)return;const t=s.p==='run'&&s.boom?s.boom:s.end;if(t)timer=setTimeout(()=>{game().time?.();push()},Math.max(0,t-now())+(s.boom?0:['kharban','harf','forge'].includes(s.g)?2500:700))};
+ const arm=()=>{clearTimeout(timer);if(s?.mark&&s.p!=='res'&&now()<s.end){timer=setTimeout(()=>{s.mark=0;s.hl=true;arm();push()},Math.max(0,s.mark-now()));return}if(R.te&&(!s||s.p==='res')){timer=setTimeout(()=>{late();push()},Math.max(0,R.te-now())+300);return}if(!s)return;const t=s.p==='run'&&s.boom?s.boom:s.end;if(t)timer=setTimeout(()=>{game().time?.();push()},Math.max(0,t-now())+(s.boom||s.p==='look'?0:['kharban','harf','forge'].includes(s.g)?2500:700))};
  // نهاية جولة: تطلع النتيجة ثواني، ثم الجولة اللي بعدها لحالها، وبعد آخر جولة منصة الفوز
  const finish=(...b)=>{s.res=b;delete s.boom;delete s.mark;R.sk={};R.rd={};if(['koora','gass','same'].includes(s.g))return podium();R.te=now()+12000*(io.slow||1);enter('res',0)};
  const podium=()=>{const rows=board().map(x=>x.slice(0,2)),top=rows[0]?.[1]||0;let win=[];

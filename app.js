@@ -182,7 +182,7 @@ function backup(R){if(DEMO||!E)return;const p=R.ps.find(p=>p.id===backup.to&&p.o
 function run(saved,tk,sure){
  const yields=m=>{if(m.ep>E.R.ep||(m.ep===E.R.ep&&m.me<me)){const n=E.R.ps.find(p=>p.id===me)?.n;store('lammah-run',null);join(code,tk,n||store('lammah-name'),false)}}; // الغرفة انتقلت لجوال ثاني وإحنا غايبين
  const go=c=>{reset();role='play';code=c;location.hash=c;wake();
-  E=Engine({code:c,slow:DEMO?1.4:1,save:R=>{store('lammah-run',{R,tk,at:Date.now()});backup(R)},kick:id=>{if(id===me)setTimeout(()=>handOver('الأغلبية صوّتوا لإخراجك من الغرفة.'));else{tell(id,{e:'kick'});unlink(id)}},
+  E=Engine({code:c,slow:1,save:R=>{store('lammah-run',{R,tk,at:Date.now()});backup(R)},kick:id=>{if(id===me)setTimeout(()=>handOver('الأغلبية صوّتوا لإخراجك من الغرفة.'));else{tell(id,{e:'kick'});unlink(id)}},
    send:(id,v,q)=>{const r=v.end?Math.max(0,v.end-Date.now()):0;if(id===me)queueMicrotask(()=>E&&show(v,r));else tell(id,{e:'v',v,s:q,r})}},saved);if(saved&&!sure)E.R.ep=(E.R.ep||1)+1;E.R.ep??=1;
   lobby=channel(`lammah:${c}`,m=>{if(!m||!E)return;if(m.e==='who')iam();else if(m.e==='host')yields(m);else if(m.e==='ink')onInk(m);else if(m.e==='join'&&/^[0-9a-f]{24}$/.test(m.tk)&&m.tk!==tk)seat(m)});
   if(saved){me=Object.keys(saved.tk).find(i=>saved.tk[i]===tk);for(const p of saved.ps)if(p.id!==me)link(p.id);E.resume();E.resend(me);lobby.send({e:'back',ep:E.R.ep})}
