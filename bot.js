@@ -153,7 +153,7 @@ const me6=()=>A.view().me;
 function plan5(v){const q=block('q')?.[1],B5=t=>block(t);
  if(B5('cluein'))return['cl'+v.k,6,11,()=>A.act('clue',clue5())];
  const x=vote5(v);if(x)return x;
- if(B5('say')?.[2]==='num'){const n=NUMQ.find(x=>x[0]===q)?.[1]||50;return['nm'+q,5,11,()=>A.act('say',String(Math.max(1,Math.round(n*(.6+Math.random()*.8)))))]}
+ if(B5('say')?.[2]==='num'&&!block('peek')){const n=NUMQ.find(x=>x[0]===q)?.[1]||50;return['nm'+q,5,11,()=>A.act('say',String(Math.max(1,Math.round(n*(.6+Math.random()*.8)))))]}
  const lot=B5('lot'),sc=B5('scene');
  if(lot&&v.b.some(b=>b[0]==='btn'&&b[1]==='ok'))return['mk'+v.k,3,7,()=>A.act('ok')];
  if(B5('bids')){const it=ITEMS.find(i=>i[1]===lot[1]),h=B5('tip')?.[2]||[],w=h.map(t=>it[5].includes(t)?340:it[6].includes(t)?70:170),e=w.reduce((a,b)=>a+b,0)/(w.length||1)*(.7+((no*37+v.k*13)%10)/16),p=+B5('price')[1],can=B5('bids')[1].filter(b=>b[1]&&p+b[0]<=e).map(b=>b[0]);

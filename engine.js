@@ -16,7 +16,7 @@ const NEED={trivia:2,koora:2,top10:3,feud:3};
 const parseMine=(g,text)=>(text||'').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>line(s.replace(/،/g,g.need?'/':'،'))).filter(o=>o.q&&(!g.need||o.r.length>=(NEED[g.id]||1))&&(!g.num||!isNaN(toNum(o.r[0])))&&(g.id!=='scramble'||(o.q.length>3&&!/\s/.test(o.q)))).map(o=>({q:o.q.slice(0,120),r:o.r.slice(0,10).map(x=>x.slice(0,60))}));
 
 function Engine(io,saved){
- const R=saved||{code:io.code,tk:{},ban:[],ps:[],n:0,kk:{},sk:{},rd:{},out:{},seen:{},cfg:{},ch:null,rn:0,rt:0,fin:null,te:0,teams:false,tc:2,ts:[0,0,0,0],g:null,st:null,k:0,used:{},cus:{},msg:null};
+ const R=saved||{code:io.code,pub:io.pub||null,tk:{},ban:[],ps:[],n:0,kk:{},sk:{},rd:{},out:{},seen:{},cfg:{},ch:null,rn:0,rt:0,fin:null,te:0,teams:false,tc:2,ts:[0,0,0,0],g:null,st:null,k:0,used:{},cus:{},msg:null};
  let timer,s=R.st;
  const now=()=>Date.now();
  const P=id=>R.ps.find(p=>p.id===id),nm=id=>P(id)?.n||'لاعب طلع',on=id=>!!P(id)?.on;
@@ -316,7 +316,9 @@ GAMES.fake={...GAMES.dakheel, // كل واحد خط واحد بالدور على
  const live=()=>players().filter(p=>p.on&&!R.out[p.id]),most=n=>Math.floor(n/2)+1,cnt=m=>Object.keys(m).filter(on).length;
  const wait=sec=>{R.te=sec?now()+sec*1000*(io.slow||1):0;arm()};
  const chooser=()=>{const l=live();if(!l.length){R.ch=null;return}const m=Math.min(...l.map(p=>p.cn||0));R.ch=l.find(p=>(p.cn||0)===m).id};
- const lobby=()=>{s=R.st=null;R.g=null;R.fin=null;R.teams=false;R.by=null;R.k++;R.sk={};R.rd={};R.kk={};R.out={};chooser();wait(R.played?40:0)};
+ const lobby=()=>{s=R.st=null;R.g=null;R.fin=null;R.teams=false;R.by=null;R.k++;R.sk={};R.rd={};R.kk={};R.out={};chooser();wait(R.played&&!R.pub?40:0);pubgo()};
+ // الغرفة العشوائية: لعبتها محددة، وتبدأ لحالها أول ما يكتمل العدد
+ const pubNeed=()=>Math.max(2,minOf(R.pub)),pubgo=()=>{if(!R.pub||s||R.g||R.fin)return;const n=live().length;if(n<pubNeed()){if(R.te)wait(0)}else if(!R.te)wait(15)};
  const sets=id=>SETS[id]?.(live().length)||[];
  const opt=(k,id=s.g)=>{if(k==='r')return FIX[id];const o=sets(id).find(x=>x[0]===k);const v=R.cfg[id]?.[k];return o?.[2].some(x=>x[0]===v)?v:o?.[3]};
  // عدد الجولات ينحسب من اللاعبين والفرق، ومو من الإعدادات. big = أكبر فريق
@@ -329,19 +331,19 @@ GAMES.fake={...GAMES.dakheel, // كل واحد خط واحد بالدور على
  const spread=()=>[...mix(players().filter(p=>p.on)),...mix(players().filter(p=>!p.on))].forEach((p,i)=>p.t=i%R.tc);
  const holes=()=>Array.from({length:R.tc},(_,t)=>t).some(t=>!live().some(p=>p.t===t));
  const useTeams=()=>{const n=opt('teams',R.g)||1,tc=R.tc;R.teams=n>1;if(R.teams){R.tc=n;if(tc!==n||!R.split||players().some(p=>p.t>=n)){spread();R.split=true}}};
- const pickGame=id=>{s=R.st=null;R.fin=null;R.g=id;R.k++;R.rd={};R.sk={};const c=P(R.ch);R.by=R.ch;if(c)c.cn=(c.cn||0)+1;const old=R.seen[id];R.seen[id]=1;R.played=true;R.rn=0;R.old=!!old;useTeams();wait(90)};
+ const pickGame=id=>{s=R.st=null;R.fin=null;R.g=id;R.k++;R.rd={};R.sk={};const c=P(R.ch);R.by=R.ch;if(c)c.cn=(c.cn||0)+1;const old=R.seen[id];R.seen[id]=1;R.played=true;R.rn=0;R.old=!!old;useTeams();wait(R.pub?25:90)};
  const begin=()=>{const id=R.g,ps=players().filter(p=>!R.out[p.id]).map(p=>p.id);if(!id||live().length<minOf(id)){lobby();return false}
   if(!R.rn){players().forEach(p=>{p.s=0;p.c=0});R.ts=[0,0,0,0];R.tp={};if(R.teams&&holes())spread();R.rt=rounds(id,ps.length)}
   R.rn++;R.te=0;R.sk={};R.rd={};s=R.st={g:id,ps,d:{}};GAMES[id].start();return true};
  const late=()=>{if(s?.p==='res')R.rn<R.rt?begin():podium();else if(R.fin)lobby();else if(R.g)begin();
-  else{const l=G.filter(g=>live().length>=minOf(g.id));l.length&&live().length>1?pickGame(l[rnd(l.length)].id):wait(0)}};
+  else if(R.pub)live().length>=pubNeed()?pickGame(R.pub):wait(0);else{const l=G.filter(g=>live().length>=minOf(g.id));l.length&&live().length>1?pickGame(l[rnd(l.length)].id):wait(0)}};
  const settle=()=>{const n=live().length;if(!n)return;
-  if(!s&&!R.g&&!on(R.ch)){chooser();if(R.played)wait(40)}
+  if(!s&&!R.g&&!on(R.ch)){chooser();if(R.played&&!R.pub)wait(40)}pubgo();
   if((s?.p==='res'||R.fin||(R.g&&!s))&&!live().some(p=>!R.rd[p.id]))return late();
   if(s&&s.p!=='res'&&cnt(R.sk)>=most(n)){if(s.sum)s.d={...s.sum};finish(['h','تخطينا الجولة'])}};
  const kickNeed=()=>Math.max(2,most(live().length-1));
  const ALL={
-  '!pick'(p,v){if(s||R.g||R.fin||p.id!==R.ch||!gameOf(v)||live().length<minOf(v))return;pickGame(v)},
+  '!pick'(p,v){if(R.pub||s||R.g||R.fin||p.id!==R.ch||!gameOf(v)||live().length<minOf(v))return;pickGame(v)},
   '!set'(p,v){if(s||!R.g||p.id!==R.by||!Array.isArray(v))return;const o=sets(R.g).find(x=>x[0]===v[0]);if(!o||!o[2].some(x=>x[0]===v[1]))return;if(v[0]==='teams'&&live().length<v[1])return;(R.cfg[R.g]??={})[v[0]]=v[1];useTeams();R.rd={};wait(90)},
   '!team'(p,v){if(s||!R.g||!R.teams||!(+v>=0&&+v<R.tc))return;p.t=+v},
   '!mix'(p){if(s||!R.g||!R.teams||p.id!==R.by)return;spread()},
@@ -350,8 +352,9 @@ GAMES.fake={...GAMES.dakheel, // كل واحد خط واحد بالدور على
   '!in'(p){if(!R.out[p.id])return;delete R.out[p.id];joinMid(p.id)},
   '!skip'(p){if(s&&s.p!=='res'){if(R.sk[p.id])delete R.sk[p.id];else R.sk[p.id]=1}},
   '!kick'(p,v){if(!P(v)||v===p.id)return;const m=R.kk[v]??={};if(m[p.id])delete m[p.id];else m[p.id]=1;if(Object.keys(m).filter(i=>on(i)&&i!==v).length>=kickNeed()){delete R.kk[v];R.ban.push(R.tk[v]);io.kick?.(v);drop(v)}else if(!Object.keys(m).length)delete R.kk[v]},
-  '!cus'(p,v){const g=gameOf(v?.g);if(!g)return;(R.cus[g.id]??={})[p.id]=String(v.t||'').slice(0,3000);if(!R.cus[g.id][p.id].trim())delete R.cus[g.id][p.id]},
-  '!msg'(p,v){const t=String(v||'').trim().slice(0,120);if(!t||now()-(p.mt||0)<15000)return;p.mt=now();R.msg={i:now(),n:p.n,t};setTimeout(()=>{if(R.msg&&now()-R.msg.i>8500){R.msg=null;push()}},9000)}};
+  '!cus'(p,v){if(R.pub)return;const g=gameOf(v?.g);if(!g)return;(R.cus[g.id]??={})[p.id]=String(v.t||'').slice(0,3000);if(!R.cus[g.id][p.id].trim())delete R.cus[g.id][p.id]},
+  '!me'(p,v){const f=+v?.f;if(Number.isInteger(f)&&f>=0&&f<20&&!R.ps.some(q=>q!==p&&q.f===f))p.f=f;const n=String(v?.n||'').trim().slice(0,14);if(n&&!s&&!R.g&&!R.fin&&norm(n)!==norm(p.n))p.n=uniq(n,p.id)},
+  '!msg'(p,v){if(R.pub)return;const t=String(v||'').trim().slice(0,120);if(!t||now()-(p.mt||0)<15000)return;p.mt=now();R.msg={i:now(),n:p.n,t};setTimeout(()=>{if(R.msg&&now()-R.msg.i>8500){R.msg=null;push()}},9000)}};
  // لاعب ما عاد يلعب الجولة: طلع من الغرفة أو من اللعبة بس
  function pullOut(id){
   if(s&&s.p!=='res'){const x=id===s.x||id===s.imp;for(const k of['ps','gs'])if(s[k])s[k]=s[k].filter(i=>i!==id);
@@ -363,7 +366,7 @@ GAMES.fake={...GAMES.dakheel, // كل واحد خط واحد بالدور على
  const MID=['harf','meen','koora','gass','top10','feud','draw','war','spy','same','scene'];
  const joinMid=id=>{if(s&&s.p!=='res'&&MID.includes(s.g)&&!s.ps.includes(id)){s.ps.push(id);s.gs?.push(id)}};
  function view(id){
-  const p=P(id),pid=p&&!p.scr?id:null,n=live().length,b={k:R.k,me:pid,msg:R.msg,code:R.code,c:'milk',end:0,ps:players().map(x=>({id:x.id,n:x.n,w:x.w,on:x.on}))};
+  const p=P(id),pid=p&&!p.scr?id:null,n=live().length,b={k:R.k,me:pid,msg:R.msg,code:R.code,c:'milk',end:0,ps:players().map(x=>({id:x.id,n:x.n,w:x.w,on:x.on,f:x.f})),pub:R.pub||undefined};
   const go=t=>pid&&!R.rd[pid]?[['btn','!ready',t]]:pid?[['p',`ننتظر: ${few(live().filter(x=>!R.rd[x.id]).map(x=>x.id))}`]]:[];
   b.outs=Object.keys(R.out).length;
   if(pid&&R.out[pid]){b.out=true;b.b=[['h','طلعت من اللعبة'],['p',`أنت باقي في الغرفة، والبقية يلعبون ${gameOf(R.g).h}. إذا خلصوا تختارون لعبة جديدة مع بعض.`],['btn','!in','ارجع العب معهم'],...(R.fin?[['score',R.fin.rows]]:R.rn?[['score',board().map(x=>x.slice(0,2))]]:[])];return b}
@@ -374,7 +377,7 @@ GAMES.fake={...GAMES.dakheel, // كل واحد خط واحد بالدور على
   else if(R.g){const g=gameOf(R.g);b.c=g.c;b.end=R.te;b.t=[g.h,''];const mineBy=pid===R.by;
    b.b=[['h',g.h],['how',RULE[g.id]||g.r,!R.old],...(R.teams?[['teams',Array.from({length:R.tc},(_,t)=>[TEAMS[t],players().filter(x=>x.t===t).map(x=>x.n)]),p?.t??-1,mineBy,!!pid]]:[]),
     ['p',plan(R.g,n)],['sets',sets(R.g).map(o=>[o[0],o[1],o[2].map(x=>[...x,o[0]==='teams'&&n<x[0]]),opt(o[0],R.g)]),mineBy],...(mineBy||!pid?[]:[['p',`الإعدادات عند ${nm(R.by)} هالمرة.`]]),...go('جاهز')]}
-  else{b.end=R.te;if(pid)b.lob={ch:nm(R.ch),mine:R.ch===pid,scr:R.ps.length-players().length};
+  else{b.end=R.te;if(pid)b.lob={ch:nm(R.ch),need:R.pub?pubNeed():0,mine:R.ch===pid,scr:R.ps.length-players().length};
    else b.b=[['p','ادخلوا من جوالاتكم'],['code',R.code],['people',b.ps],['h',n>1?`اختيار اللعبة عند ${nm(R.ch)}`:'ننتظر البقية']]}
   if(pid&&R.teams)b.team=p.t;
   if(pid){const v=Object.entries(R.kk).find(([i,m])=>i!==pid&&Object.keys(m).some(on));
@@ -384,15 +387,17 @@ GAMES.fake={...GAMES.dakheel, // كل واحد خط واحد بالدور على
  const last={},seq={};
  function push(){R.st=s;io.save(R);for(const p of[...R.ps]){const v=view(p.id),j=JSON.stringify(v);if(last[p.id]===j)continue;last[p.id]=j;seq[p.id]=(seq[p.id]||0)+1;io.send(p.id,v,seq[p.id])}}
  const minOf=id=>MIN[id]||1;
+ // القطعة: اللي اختارها إذا محد سبقه، وإلا قطعة رقمه، وإلا أول وحدة فاضية
+ const piece=(f,id)=>{const u=R.ps.map(p=>p.f),ok=i=>Number.isInteger(i)&&i>=0&&i<20&&!u.includes(i),k=(parseInt(String(id).slice(1))||1)-1;return ok(f)?f:ok(k%20)?k%20:[...Array(20).keys()].find(ok)??0};
  // اسمين نفس الشي ما ينفرق بينهم في التصويت، فالثاني ياخذ رقم. الشاشات ما تنحسب من الـ٢٠
  const uniq=(n,id)=>{const has=x=>R.ps.some(p=>p.id!==id&&!p.scr&&norm(p.n)===norm(x));if(!n||!has(n))return n;let i=2;while(has(`${n.slice(0,11)} ${num(i)}`))i++;return`${n.slice(0,11)} ${num(i)}`};
  Object.assign(GAMES,FIVE({R,io,P,nm,on,list,team,give,enter,arm,finish,draw,pending,names,left,fb,fbk,feed,opt,now,pull,most,board,get s(){return s}}));
  Object.assign(GAMES,SIX({R,io,P,nm,on,list,give,enter,arm,finish,draw,pending,names,few,left,fb,fbk,opt,now,get s(){return s}}));
  const api={R,view,push,minOf,mine,board,players,seq:id=>seq[id]||0,
-  join(tk,name,scr){if(R.ban.includes(tk))return null;const id=Object.keys(R.tk).find(i=>R.tk[i]===tk);return api.add(id||`p${++R.n}`,name,scr,tk)},
-  add(id,name,scr,tk){let p=P(id);name=uniq(String(name||'').trim().slice(0,14),id);if(p){p.on=true;if(name)p.n=name}else{if(scr?R.ps.length-players().length>=4:players().length>=20)return null;R.tk[id]=tk||id;const c=[0,0,0,0];players().forEach(x=>c[x.t]++);const t=c.slice(0,R.tc).indexOf(Math.min(...c.slice(0,R.tc)));p={id,n:name||'لاعب',t,s:0,w:0,cn:Math.max(0,...players().map(x=>x.cn||0)),on:true,scr:!!scr,c:Math.min(...players().map(x=>x.c||0),99)%99};R.ps.push(p);if(!R.ch&&!p.scr)R.ch=id;if(!p.scr)joinMid(id)}push();return p},
+  join(tk,name,scr,f){if(R.ban.includes(tk))return null;const id=Object.keys(R.tk).find(i=>R.tk[i]===tk);return api.add(id||`p${++R.n}`,name,scr,tk,f)},
+  add(id,name,scr,tk,f){let p=P(id);name=uniq(String(name||'').trim().slice(0,14),id);if(p){p.on=true;if(name)p.n=name}else{if(scr?R.ps.length-players().length>=4:players().length>=(R.pub?8:20))return null;R.tk[id]=tk||id;const c=[0,0,0,0];players().forEach(x=>c[x.t]++);const t=c.slice(0,R.tc).indexOf(Math.min(...c.slice(0,R.tc)));p={id,n:name||'لاعب',t,s:0,w:0,cn:Math.max(0,...players().map(x=>x.cn||0)),on:true,scr:!!scr,f:scr?undefined:piece(f,id),c:Math.min(...players().map(x=>x.c||0),99)%99};R.ps.push(p);if(!R.ch&&!p.scr)R.ch=id;if(!p.scr)joinMid(id)}pubgo();push();return p},
   drop(id){if(P(id)){drop(id);push()}},
-  online(id,x){const p=P(id);if(!p||p.on===x)return;p.on=x;if(!x){if(s&&s.p!=='res')game().check?.();settle()}push()},
+  online(id,x){const p=P(id);if(!p||p.on===x)return;p.on=x;if(!x){if(s&&s.p!=='res')game().check?.();settle()}else pubgo();push()},
   act(id,k,a,v){const p=P(id);if(!p||p.scr)return;if(Object.hasOwn(ALL,a)){ALL[a](p,v);if(P(id))settle();push();return}if(!s||s.p==='res'||k!==R.k||!s.ps.includes(id))return;game().act(id,a,v);push()},
   choose(g){R.rn=0;R.ch??=players()[0]?.id;pickGame(g);push()},home(){lobby();push()},start(){const ok=begin();push();return ok},
   next(){if(s&&s.p!=='res')finish(['h','تخطينا الجولة']);else late();push()},
