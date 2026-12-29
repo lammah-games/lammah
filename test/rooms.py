@@ -27,6 +27,8 @@ with P() as p:
     W();print('guess screen',pg[imp].locator('[data-a=guess]').count(),'tv',tv.inner_text('#stage').replace('\n',' ')[:50]);pg[imp].locator('[data-a=guess]').first.click();W(300);print('scores',pg[0].inner_text('.score').replace('\n',' '))
     # تخطي بالأغلبية
     [(x.click('[data-a="!ready"]'),W(120)) for x in pg];W();menu(pg[1],'skip');print('others see',[x.locator('#hb').inner_text().replace('\n',' ') for x in pg[:1]]);pg[0].click('#hb button');W();pg[2].click('#hb button');W(300);print('skipped',pg[3].inner_text('#stage')[:14])
+    # الطلوع من اللعبة والرجوع لها يشتغلون (انكسر مرة لأن DO.out انحذف)
+    menu(pg[3],'out');W(400);assert pg[3].locator('[data-a="!in"]').count()==1,'leave game';pg[3].click('[data-a="!in"]');W(400);assert pg[3].locator('[data-a="!in"]').count()==0,'back in game';print('leave game and back OK')
     # اللي فتح الغرفة يطلع
     menu(a,'leave');a.click('dialog [value=y]');W(1500);r=pg[1:];print('creator left',a.locator('#jf').count(),'others alive',[x.locator('#stage .blk').count()>0 for x in r],tv.locator('#stage .blk').count()>0)
     [(x.click('[data-a="!ready"]'),W(120)) for x in r if x.locator('[data-a="!ready"]').count()];W(300);print('round 3',r[2].inner_text('#ttl'),'|',[x.locator('[data-a=ok]').count() for x in r])

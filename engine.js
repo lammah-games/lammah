@@ -369,7 +369,7 @@ GAMES.fake={...GAMES.dakheel, // كل واحد خط واحد بالدور على
   const p=P(id),pid=p&&!p.scr?id:null,n=live().length,b={k:R.k,me:pid,msg:R.msg,code:R.code,c:'milk',end:0,ps:players().map(x=>({id:x.id,n:x.n,w:x.w,on:x.on,f:x.f})),pub:R.pub||undefined};
   const go=t=>pid&&!R.rd[pid]?[['btn','!ready',t]]:pid?[['p',`ننتظر: ${few(live().filter(x=>!R.rd[x.id]).map(x=>x.id))}`]]:[];
   b.outs=Object.keys(R.out).length;
-  if(pid&&R.out[pid]){b.out=true;b.b=[['h','طلعت من اللعبة'],['p',`أنت باقي في الغرفة، والبقية يلعبون ${gameOf(R.g).h}. إذا خلصوا تختارون لعبة جديدة مع بعض.`],['btn','!in','ارجع العب معهم'],...(R.fin?[['score',R.fin.rows]]:R.rn?[['score',board().map(x=>x.slice(0,2))]]:[])];return b}
+  if(pid&&R.out[pid]){b.out=true;b.b=[['h','طلعت من اللعبة'],['p',`أنت باقي في الغرفة، والبقية يلعبون ${gameOf(R.g).h}. إذا خلصوا تختارون لعبة جديدة مع بعض.`],['btn','!in','ارجع العب معهم'],['leave'],...(R.fin?[['score',R.fin.rows]]:R.rn?[['score',board().map(x=>x.slice(0,2))]]:[])];return b}
   if(s){const res=s.p==='res',g=gameOf(s.g);b.c=game().col?.()||g.c;b.end=res?R.te:s.end;b.t=[g.h,R.rt>1?`${num(R.rn)} من ${num(R.rt)}`:''];
    b.b=res?[...s.res.filter(x=>pid||s.g!=='dakheel'||x[2]!==1),['score',board()],...go(R.rn<R.rt?'الجولة اللي بعدها':'شوفوا الفايز')]:game().view(pid,s.ps.includes(pid));
    if(pid&&!s.ps.includes(pid)&&!res)b.b.push(['p','بتدخل معهم من الجولة الجاية.'])}
