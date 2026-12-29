@@ -38,19 +38,18 @@ function SIX(K){
  // ———— البنك المسروق
  const bank={
   start(){const s=S(),n=cops6(s.ps.length),old=R.cop6||[],l=mix(s.ps.filter(on)),c=[...l.filter(i=>!old.includes(i)),...l.filter(i=>old.includes(i)),...mix(s.ps.filter(i=>!on(i)))].slice(0,n);R.cop6=c;
-   s.cops=c;s.lv=(R.rn-1)%3;s.rl={};const ro=mix(Object.keys(ROLE6));mix(s.ps).forEach((i,k)=>s.rl[i]=ro[k%5]);s.u={};s.al=0;s.mx=Math.round(.8+n*3.8+s.ps.length*.32);s.nb=R.rn===1?1:0;s.ds=s.nb?['wire',pick6(['cam','badge','laser']),'run']:[...mix(['wire','cam','badge','laser']).slice(0,3),'safe','run'];if(s.nb)s.mx=Math.max(3,Math.round(s.mx*.6));s.dr=-1;s.cash=0;s.log=[];s.kn={};s.ok={};s.hit={};s.sw=null;s.nt=[];s.tot={};s.bad={};
+   s.cops=c;s.lv=(R.rn-1)%3;s.rl={};const ro=mix(Object.keys(ROLE6));mix(s.ps).forEach((i,k)=>s.rl[i]=ro[k%5]);s.u={};s.al=0;s.mx=Math.round(.8+n*3.8+s.ps.length*.32);s.nb=R.rn===1?1:0;s.ds=[...mix(['wire','cam','badge','laser']).slice(0,3),'safe','run'];s.dr=-1;s.cash=0;s.log=[];s.kn={};s.ok={};s.hit={};s.sw=null;s.nt=[];s.tot={};s.bad={};
    // الطمّاع: حرامي من السرقة الثانية ومع ٥ وأكثر، يبي قفل واحد معيّن يخرب ويبي العصابة تهرب
    s.gr=s.gt='';if(!s.nb&&s.ps.length>4){const t=mix(s.ps.filter(i=>!c.includes(i)&&on(i))),g=t.find(i=>i!==R.gr6)||t[0],o=t.find(i=>i!==g);if(g&&o){s.gr=R.gr6=g;s.gt=o;s.gd=0;s.gh=0;s.mx++}}
    enter('role',30)},
-  prac(){const s=S();return s.nb&&!s.dr}, // أول باب في أول سرقة تدريب: الغلط ما ينحسب
   col:()=>'vault',
   crew(){const s=S();return s.ps.filter(i=>s.kn[i]!=='cop')},
   sc(st){const s=S();return['heist',{d:s.dr,k:s.ds,al:s.al,mx:s.mx,cash:s.cash,lv:s.lv,st,crew:s.ps.map(i=>[i,nm(i),s.rl[i],s.kn[i]||''])}]},
   cop(p){const s=S();return s.cops.includes(p)&&s.kn[p]!=='cop'},
   view(p,inn){const s=S(),al=['alarm',s.al,s.mx,s.cash],K6=KIND6[s.ds[s.dr]],me=inn&&p,role=me&&ROLE6[s.rl[p]],cop=me&&this.cop(p),jail=me&&s.kn[p]==='cop';
    const mates=cop?s.cops.filter(i=>i!==p):[];
-   if(s.p==='role')return[['row',BANK6[s.lv]],['p',`${s.nb?'ثلاث':'خمس'} أبواب، وبينكم ${s.cops.length>1?num(s.cops.length)+' شرطة متخفين':'شرطي متخفي'}${s.gr?'، وحرامي طمّاع':''}.`],...(me?[...(R.rn===2?[['p','جديد: كل واحد له دور وقدرة، مرة وحدة في السرقة.']]:[]),['idcard',s.nb?'':s.rl[p],s.nb?'':role[0],s.nb?'':role[1],s.nb?'':role[2],cop?1:0,mates.map(nm),p===s.gr?[nm(s.gt),this.gold()]:0],p in s.ok?left(pending(s.ps,s.ok)):['btn','ok','حفظت دوري']]:[this.sc('walk'),...(s.nb?[]:[['crew',s.ps.map(i=>[nm(i),s.rl[i],ROLE6[s.rl[i]][0]])]]),left(pending(s.ps,s.ok))])];
-   if(s.p==='door')return[['row',this.prac()?`باب تدريب: ${K6[0]}`:`الباب ${num(s.dr+1)}: ${K6[0]}`],this.sc('walk'),al,['big',K6[1]],...(s.dr===0?[['p',this.prac()?'الغلط هنا ما ينحسب. الكل يقول الصح، حتى الشرطي!':'قفلك عندك، وحله عند اثنين غيرك. اسألهم بصوت عالي!']]:s.nb&&s.dr===1?[['p','خلص التدريب! من الحين الشرطي يقدر يكذب.']]:[]),...this.notes()];
+   if(s.p==='role')return[['row',BANK6[s.lv]],['p',`خمس أبواب، وبينكم ${s.cops.length>1?num(s.cops.length)+' شرطة متخفين':'شرطي متخفي'}${s.gr?'، وحرامي طمّاع':''}.`],...(me?[...(R.rn===2?[['p','جديد: كل واحد له دور وقدرة، مرة وحدة في السرقة.']]:[]),['idcard',s.nb?'':s.rl[p],s.nb?'':role[0],s.nb?'':role[1],s.nb?'':role[2],cop?1:0,mates.map(nm),p===s.gr?[nm(s.gt),this.gold()]:0],p in s.ok?left(pending(s.ps,s.ok)):['btn','ok','حفظت دوري']]:[this.sc('walk'),...(s.nb?[]:[['crew',s.ps.map(i=>[nm(i),s.rl[i],ROLE6[s.rl[i]][0]])]]),left(pending(s.ps,s.ok))])];
+   if(s.p==='door')return[['row',`الباب ${num(s.dr+1)}: ${K6[0]}`],this.sc('walk'),al,['big',K6[1]],...(s.dr===0?[['p','قفلك عندك، وحله عند اثنين غيرك. اسألهم بصوت عالي!']]:[]),...this.notes()];
    if(s.p==='play'){const L=s.L,ids=Object.keys(L),done=ids.filter(i=>L[i].st),head=[['row',K6[0]],al];
     if(!me||jail)return[...head,...(me&&s.nb?[['h','انمسكت!'],['p','تابعهم وهم يكملون بدونك.']]:me?[['p',s.fog[p]?`دخّنت على ${nm(s.fog[p])}.`:'انمسكت، بس تقدر ترمي دخان على شاشة واحد:'],...(s.fog[p]?[]:[['pick','fog',names(ids.filter(i=>!L[i].st))]])]:[this.sc('play')]),['prog',ids.map(i=>[nm(i),L[i].st?1:0])],...this.notes()];
     const l=L[p],b=[...head];
@@ -59,25 +58,25 @@ function SIX(K){
     if(lk)b.push(['asks6',l.by.slice(1).map((x,i)=>[nm(x),!on(x)||!s.ps.includes(x)?l.h[i]:l.sd[i]||null,!on(x)||!s.ps.includes(x)?1:0]),s.ds[s.dr]],...(Object.values(s.fog).includes(p)?[['fog6']]:[]),['lock',s.ds[s.dr],l.q,l.t,s.lv],...fbk(p));
     else b.push(['h',l?'خلصت قفلك':'ما عليك قفل هالباب'],['p','ساعد الباقين، ولا أحد يعرف وش طلع لين يخلصون كلهم.'],['prog',ids.map(i=>[nm(i),L[i].st?1:0])]);
     b.push(...this.pow(p,cop));return[...b,...this.notes()]}
-   if(s.p==='chk'){const bad=s.last.filter(x=>x[1]===2).length;return[['row',this.prac()?'خلص التدريب!':bad?bad===1?'الإنذار صاح!':`الإنذار صاح ${num(bad)} مرات!`:'نظيف! محد حس فيكم'],this.sc(bad&&!this.prac()?'bad':'ok'),al,...this.mine(p,bad),['locks',s.last.map(([by,st])=>[by.map(nm),st])],...this.notes()]}
-   if(s.p==='meet'){const c=this.crew().filter(i=>!s.kn[i]),v=me&&s.v[p];return[['row','اجتماع العصابة'],al,['evid',s.log.map(([k,by])=>[KIND6[k][0],by.map(nm)]),c.map(i=>[nm(i),s.bad[i]||0,s.tot[i]||0,i]).sort((a,b)=>b[1]/(b[2]||1)-a[1]/(a[2]||1)),me&&!jail?p:0,v??null],...(s.log.length<4&&s.dr<(s.nb?2:1)?[['p','كل قفل خرب وراه ثلاثة: اللي فتحه، والاثنين اللي عطوه. مين يتكرر؟']]:[]),left(pending(this.crew(),s.v)),...(me&&!jail?this.pow(p,cop):[])]}
+   if(s.p==='chk'){const bad=s.last.filter(x=>x[1]===2).length;return[['row',bad?bad===1?'الإنذار صاح!':`الإنذار صاح ${num(bad)} مرات!`:'نظيف! محد حس فيكم'],this.sc(bad?'bad':'ok'),al,...this.mine(p,bad),['locks',s.last.map(([by,st])=>[by.map(nm),st])],...this.notes()]}
+   if(s.p==='meet'){const c=this.crew().filter(i=>!s.kn[i]),v=me&&s.v[p];return[['row','اجتماع العصابة'],al,['evid',s.log.map(([k,by])=>[KIND6[k][0],by.map(nm)]),c.map(i=>[nm(i),s.bad[i]||0,s.tot[i]||0,i]).sort((a,b)=>b[1]/(b[2]||1)-a[1]/(a[2]||1)),me&&!jail?p:0,v??null],...(s.log.length<4&&s.dr<1?[['p','كل قفل خرب وراه ثلاثة: اللي فتحه، والاثنين اللي عطوه. مين يتكرر؟']]:[]),left(pending(this.crew(),s.v)),...(me&&!jail?this.pow(p,cop):[])]}
    if(s.p==='vd')return[['h',s.vd[0]],['verd',...s.vd.slice(1)],al,...this.notes()];
    return[]},
   // سطر لكل لاعب: وش صار بقفله هو، عشان ما يحسب غلط غيره عليه
-  mine(p,bad){const s=S(),l=p&&s.last.find(x=>x[0][0]===p);if(this.prac())return[['mine6',l&&l[1]===2?2:1,!l?'هذا تدريب':l[1]===1?'قفلك سليم!':'قفلك خرب','هذا باب تدريب، والغلط ما ينحسب.']];if(!l)return[];const[o,a,b]=l[0];
+  mine(p,bad){const s=S(),l=p&&s.last.find(x=>x[0][0]===p);if(!l)return[];const[o,a,b]=l[0];
    return[l[1]===1?['mine6',1,'قفلك سليم!',bad?'الإنذار صاح من قفل غيرك.':'']:l[2]?['mine6',2,'خلص الوقت وقفلك مقفول','استعجل عليهم الباب الجاي.']:['mine6',2,'قفلك خرب!',`إذا مشيت على كلامهم، فواحد منهم معلومته غلط: ${nm(a)} أو ${nm(b)}.`]]},
   notes(){const n=S().nt;return n.length?[['notes',n]]:[]},
   // القدرة تطلع للكل بنفس الشكل، والشرطي له خيار زيادة جواها
   pow(p,cop){const s=S();if(s.nb)return[];const k=s.rl[p],r=ROLE6[k],use=s.p==='play'&&!s.u[p]&&k!=='key',sp=s.spy?.[p];return[['power',k,r[1],r[2],s.u[p]?2:use?1:0,k==='eye'&&use?names(Object.keys(s.L).filter(i=>i!==p&&s.kn[i]!=='cop')):null,cop?[s.swd?.[p]?1:0,names(this.crew().filter(i=>i!==p&&!s.cops.includes(i)))]:null,p===s.gr?[nm(s.gt),this.gold(),s.gd]:0],...(sp&&s.p==='play'?[['peek6',s.ds[s.dr],nm(sp),this.papers(sp)]]:[])]},
   gold(){return[100,150,200][S().lv]},
   papers(x){const L=S().L;return Object.keys(L).flatMap(o=>L[o].by.slice(1).map((y,i)=>y===x?[nm(o),L[o].h[i]]:null)).filter(Boolean)},
-  next(){const s=S();s.dr++;s.nt=[];s.fog={};s.spy={};enter('door',s.dr?s.nb?8:6:9)},
+  next(){const s=S();s.dr++;s.nt=[];s.fog={};s.spy={};enter('door',s.dr?6:9)},
   deal(){const s=S(),k=s.ds[s.dr],c=this.crew(),o=mix(c.filter(on)),l=o.length>2?o:mix(c);s.L={};s.b2=0;
    // من الباب الثاني، إذا الطمّاع ما جته ورقة هدفه للحين تجيه الحين
    if(s.gr&&s.dr&&!s.gh&&l.includes(s.gr)&&l.includes(s.gt)){l.splice(l.indexOf(s.gr),1);l.splice(l.indexOf(s.gt)+1,0,s.gr)}
    l.forEach((p,i)=>{const z=LOCK6[k].make(s.lv),n=l.length,by=[p,l[(i+1)%n],l[(i+2)%n]];s.L[p]={...z,h:[...z.c],by,t:0,st:0,sd:[null,null]};if(p===s.gt&&by.includes(s.gr))s.gh=1});
    if(s.sw){const m=[];for(const p in s.L)s.L[p].by.slice(1).forEach((x,i)=>x===s.sw[1]&&m.push([p,i]));if(m.length){const[p,i]=pick6(m);s.L[p].h[i]=LOCK6[k].fake(s.L[p],i);s.swl.push([s.sw[1],nm(p)])}s.sw=null}
-   if(globalThis.DEMO_TALK)for(const p in s.L){const L=s.L[p];L.by.slice(1).forEach((x,i)=>{if(x!=='p1')L.sd[i]=!this.prac()&&(s.cops.includes(x)&&Math.random()<.5||x===s.gr&&p===s.gt&&!s.gd)?LOCK6[k].fake(L,i):L.h[i]})}
+   if(globalThis.DEMO_TALK)for(const p in s.L){const L=s.L[p];L.by.slice(1).forEach((x,i)=>{if(x!=='p1')L.sd[i]=(s.cops.includes(x)&&Math.random()<.5||x===s.gr&&p===s.gt&&!s.gd)?LOCK6[k].fake(L,i):L.h[i]})}
    const out=s.cops.every(i=>s.kn[i]==='cop')?.75:1;enter('play',(KIND6[k][2]-s.lv*3+(l.length>8?8:0))*opt('t')*out)},
   act(p,a,v){const s=S();
    if(s.p==='role'){if(a==='ok'){s.ok[p]=1;this.check()}return}
@@ -99,8 +98,8 @@ function SIX(K){
   time(){const s=S();
    if(s.p==='role')return this.next();
    if(s.p==='door')return this.deal();
-   if(s.p==='play'){let ok=0,n=0;s.last=[];for(const i in s.L){const l=s.L[i];if(!l.st&&(!on(i)||!s.ps.includes(i)))continue;const st=l.st===1?1:2;n++;s.last.push([l.by,st,l.st?0:1]);if(this.prac()){if(st===1)ok++;continue}l.by.forEach(x=>s.tot[x]=(s.tot[x]||0)+1);if(st===1)ok++;else{if(i===s.gt)s.gd=1;s.al++;s.log.push([s.ds[s.dr],l.by]);l.by.forEach(x=>s.bad[x]=(s.bad[x]||0)+1)}}
-    s.cash+=Math.round(LOOT6[s.dr+(s.nb&&s.dr===2?2:0)]*[1,1.5,2][s.lv]*(n?ok/n:0)*(s.b2?2:1)/5)*5;return enter('chk',9)}
+   if(s.p==='play'){let ok=0,n=0;s.last=[];for(const i in s.L){const l=s.L[i];if(!l.st&&(!on(i)||!s.ps.includes(i)))continue;const st=l.st===1?1:2;n++;s.last.push([l.by,st,l.st?0:1]);l.by.forEach(x=>s.tot[x]=(s.tot[x]||0)+1);if(st===1)ok++;else{if(i===s.gt)s.gd=1;s.al++;s.log.push([s.ds[s.dr],l.by]);l.by.forEach(x=>s.bad[x]=(s.bad[x]||0)+1)}}
+    s.cash+=Math.round(LOOT6[s.dr]*[1,1.5,2][s.lv]*(n?ok/n:0)*(s.b2?2:1)/5)*5;return enter('chk',9)}
    if(s.p==='chk'){if(s.al>=s.mx)return this.over(0,'الإنذار امتلى والشرطة طوّقت البنك!');if(s.dr>=s.ds.length-1)return this.over(1,'السيارة طارت، وهربتوا بالفلوس!');if(s.cops.some(i=>!s.kn[i])&&s.log.length){s.v={};s.nt=[];return enter('meet',opt('m'))}return this.next()}
    if(s.p==='meet'){const c={};for(const p in s.v)if(P(p))c[s.v[p]]=(c[s.v[p]]||0)+1;const l=Object.entries(c).sort((a,b)=>b[1]-a[1]),vs=Object.entries(s.v).filter(([p])=>P(p)).map(([p,x])=>[nm(p),x==='skip'?'':nm(x)]);
     if(!l.length||l[0][0]==='skip'||(l[1]&&l[1][1]===l[0][1])||!P(l[0][0])){s.vd=[l.length&&l[1]&&l[1][1]===l[0][1]?'تعادلت الأصوات':'ما اتهمتوا أحد','',0,vs];return enter('vd',6)}
