@@ -1,4 +1,4 @@
-رموز الألعاب وقطع اللاعبين والشعار في icons.js من رسمنا.
+صور الألعاب في img/ وقطع اللاعبين والشعار في icons.js من تصميمنا.
 
 Icons in icons.js: Phosphor Icons, https://phosphoricons.com
 MIT License

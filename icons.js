@@ -101,23 +101,8 @@ const PIECE=[
 ['#0f6e70','#ffd1dc','<path d="M6 6H20A14 14 0 0 1 6 20ZM34 34H20A14 14 0 0 1 34 20Z"/>'],
 ['#a9a3b5','#2a0a16','<path d="M6 13H34V19H6ZM6 23H34V29H6Z"/>']];
 const avatar=(i,c='')=>{const p=PIECE[Math.max(0,i|0)%20];return`<svg class="av ${c}" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${p[0]}"/><g fill="${p[1]}">${p[2]}</g></svg>`};
-// ———— رموز الألعاب. p اللون الفاتح، q لون التمييز، b خلفية اللعبة (من style.css)
-const EMB={
-bank:'<path class="p" d="M60 10A50 50 0 0 1 60 110A50 50 0 0 1 60 10Z"/><circle class="b" cx="60" cy="60" r="38"/><g class="q"><path d="M54 28H66V92H54ZM28 54H92V66H28Z"/><circle cx="60" cy="60" r="18"/></g><circle class="b" cx="60" cy="60" r="7"/><path class="b" d="M57 8H63V20H57ZM57 100H63V112H57ZM8 57H20V63H8ZM100 57H112V63H100Z"/>',
-forge:'<path class="p" d="M12 16H64V88H12Z"/><circle class="b" cx="38" cy="42" r="15"/><path class="b" d="M20 80L38 58L56 80Z"/><path d="M56 32H108V104H56Z" class="b"/><g class="qs"><path d="M59 35H105V101H59Z"/><circle cx="82" cy="58" r="13"/><path d="M66 93L82 75L98 93Z"/></g>',
-war:'<path fill="#e2483d" d="M10 60L35 16L60 60ZM35 16H85L60 60ZM10 60H60L35 104Z"/><path fill="#fff4dc" d="M85 16L110 60H60Z"/><path fill="#2f62d9" d="M60 60H110L85 104ZM60 60L85 104H35Z"/><path class="bs" d="M10 60H110M35 16L85 104M85 16L35 104"/>',
-spy:'<g class="p"><path d="M10 18H32V38H10ZM36 18H58V38H36ZM88 18H110V38H88ZM10 42H32V62H10ZM62 42H84V62H62ZM36 66H58V86H36ZM62 66H84V86H62ZM88 66H110V86H88Z" opacity=".4"/></g><path class="q" d="M62 18H84V38H62ZM36 42H58V62H36ZM88 42H110V62H88ZM10 66H32V86H10Z"/><circle class="p" cx="60" cy="102" r="8"/>',
-market:'<g class="p"><path d="M12 92H40V106H12ZM12 74H40V88H12ZM46 92H74V106H46ZM46 74H74V88H46ZM46 56H74V70H46ZM80 92H108V106H80ZM80 74H108V88H80ZM80 56H108V70H80ZM80 38H108V52H80Z"/></g><circle class="q" cx="94" cy="21" r="13"/>',
-same:'<circle class="p" cx="42" cy="60" r="34"/><circle class="p" cx="78" cy="60" r="34"/><path class="q" d="M60 31A34 34 0 0 1 60 89A34 34 0 0 1 60 31Z"/>',
-scene:'<path class="p" d="M4 60Q60-2 116 60Q60 122 4 60Z"/><circle class="b" cx="60" cy="60" r="27"/><path class="q" d="M60 41A19 19 0 0 1 60 79Z"/><path class="p" d="M60 41A19 19 0 0 0 60 79Z"/>',
-feud:'<g class="p"><path d="M34 18H86V34H34ZM34 40H86V56H34ZM34 84H86V100H34Z"/></g><path class="q" d="M34 62H86V78H34Z"/><path fill="#ff6a5e" d="M26 26A34 34 0 0 0 26 94Z"/><path fill="#6fa0ff" d="M94 26A34 34 0 0 1 94 94Z"/>',
-gass:'<path class="p" d="M10 34H110A50 50 0 0 1 10 34Z"/><path class="q" d="M46 62H74V108L60 94L46 108Z"/><path class="p" d="M10 14H54V26H10ZM66 14H110V26H66Z"/>',
-top10:'<path class="q" d="M60 8A12 12 0 0 1 60 32A12 12 0 0 1 60 8Z"/><g class="p"><circle cx="46" cy="46" r="12"/><circle cx="74" cy="46" r="12"/><circle cx="32" cy="72" r="12"/><circle cx="60" cy="72" r="12"/><circle cx="88" cy="72" r="12"/><circle cx="18" cy="98" r="12"/><circle cx="46" cy="98" r="12"/><circle cx="74" cy="98" r="12"/><circle cx="102" cy="98" r="12"/></g>',
-fake:'<g class="ps"><path d="M18 14V106M35 14V106M69 14V106M86 14V106M103 14V106"/></g><path class="qs w" d="M52 14V38L78 60L52 82V106"/>',
-harf:'<circle class="p" cx="38" cy="36" r="26"/><path class="q" d="M88 10L114 60H62Z"/><path class="p" d="M36 68H84V112H36Z"/>',
-meen:'<path class="p" d="M12 24H108V98H12Z"/><path class="bs t" d="M12 27L60 64L108 27"/><circle class="q" cx="60" cy="72" r="17"/>',
-koora:'<g class="ps t"><path d="M10 14H110V106H10ZM10 60H110M38 14V32H82V14M38 106V88H82V106"/><circle cx="60" cy="60" r="21"/></g><circle class="q" cx="60" cy="60" r="10"/>',
-draw:'<path class="ps w" d="M20 92C20 20 62 20 58 60S96 96 96 44"/><circle class="q" cx="96" cy="26" r="13"/>',
-dakheel:'<g class="p"><circle cx="26" cy="26" r="14"/><circle cx="60" cy="26" r="14"/><circle cx="94" cy="26" r="14"/><circle cx="26" cy="60" r="14"/><circle cx="94" cy="60" r="14"/><circle cx="26" cy="94" r="14"/><circle cx="60" cy="94" r="14"/><circle cx="94" cy="94" r="14"/></g><path class="q" d="M46 46H74V74H46Z"/>',
-cup:'<path fill="#ffbe4d" d="M26 14H94V40A34 34 0 0 1 26 40Z"/><path fill="none" stroke="#ff6b3d" stroke-width="9" d="M26 24H12V34A18 18 0 0 0 28 52M94 24H108V34A18 18 0 0 1 92 52"/><path fill="#ff6b3d" d="M60 66L78 96H42Z"/><path fill="#ffbe4d" d="M30 96H90V108H30Z"/>'};
-const art=id=>EMB[id]?`<svg class="pic ${G.find(g=>g.id===id)?.c||''}" viewBox="0 0 120 120" aria-hidden="true">${EMB[id]}</svg>`:`<svg viewBox="0 0 400 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${ART[id]||''}</svg>`;
+// ———— رموز الألعاب: مجسمات من تصميمنا، صورة لكل لعبة في img/ باسم مفتاحها (والكأس cup)، بدون خلفية
+const IMGS=['cup','bank','war','spy','market','feud','meen','forge','same','scene','gass','top10','fake','harf','koora','draw','dakheel'];
+// تتحمل من البداية وتبقى محفوظة، عشان ما ترمش البطاقات كل ما تحدثت الشاشة
+const PICS=typeof Image==='undefined'?[]:IMGS.map(i=>Object.assign(new Image(),{src:`img/${i}.webp`}));
+const art=id=>IMGS.includes(id)?`<img class="pic ${G.find(g=>g.id===id)?.c||''}" src="img/${id}.webp" width="420" height="420" decoding="sync" alt="">`:`<svg viewBox="0 0 400 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${ART[id]||''}</svg>`;

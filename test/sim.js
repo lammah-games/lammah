@@ -202,6 +202,7 @@ const skipR=e=>{let g=0;while(e.R.rn===1&&g++<200)e.R.st?.p==='res'?all(e,'!read
  assert(blk(cop,'idcard')[5]===1&&cr.every(i=>blk(i,'idcard')[5]===0));e.join('tktv','',true);assert(!JSON.stringify(e.view('p6')).includes('idcard'));all(e,'ok');assert.equal(s.p,'door');fire();
  const ans=p=>s.ds[s.dr]==='run'?X.path6(s.L[p].a):s.L[p].a,good=(skip)=>{for(const p in s.L)if(p!==skip&&s.p==='play')e.act(p,k(),'try',ans(p));if(s.p==='play'&&skip){const l=s.L[skip];for(let t=0;t<2&&s.p==='play';t++)e.act(skip,k(),'try',null)}};
  // القفل ما يطلع حله لصاحبه، والمعلومتين عند غيره، والتلفزيون ما يشوف شي
+ s.gr=s.gt=''; // بدون طمّاع هنا، لأن مكافأته تخلي نقاط الفريق مختلفة (له اختبار لحاله)
  s.rl[cr[0]]='bag';s.rl[cr[1]]='key';s.rl[cop]='hack';s.rl[cr[2]]='eye';s.rl[cr[3]]='drive';for(const p of s.ps){const l=s.L[p];assert.equal(new Set(l.by).size,3);assert(!blk(p,'asks6')[1].some(x=>x[1]),'clues hidden');const t=blk(p,'tells')[2];assert.equal(t.length,2)}
  for(const n of['lock','tells','asks6','power'])assert(!blk('p6',n),'tv '+n);assert(!blk(cr[0],'power')[6]&&blk(cop,'power')[6],'trick is secret');
  e.act(cr[2],k(),'pow',cr[0]);assert(blk(cr[2],'peek6'));e.act(cr[0],k(),'pow');assert.equal(s.b2,1);const t0=s.end;e.act(cr[3],k(),'pow');assert(s.end>t0);e.act(cr[3],k(),'pow');assert.equal(s.end,t0+15000,'once');
