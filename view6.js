@@ -75,9 +75,8 @@ function VIEW6({app,esc,face,ic,act,beep,end,paint}){
   alarm:(a,m,c)=>`<div class="alarm ${a/m>.65?'hot6':''}"><i class="sir">${ic('siren')}</i><div style="--v:${Math.min(1,a/m)};--m:${+m}" role="meter" aria-label="الإنذار" aria-valuemin="0" aria-valuemax="${+m}" aria-valuenow="${+a}"><b></b></div><span>${num(a)}/${num(m)}</span><em>${ic('bag')}${num(c)}<small>ألف</small></em></div>`,
   crew:l=>`<ul class="crew6">${l.map(([n,r,t])=>`<li>${face(n)}<b>${esc(n)}</b><small>${ic('r'+r)}${esc(t)}</small></li>`).join('')}</ul>`,
   idcard:(r,n,pw,d,c,m,g)=>`<button class="flip id6" data-flip aria-label="اقلب هويتك"><span class="fc bk">${ic('eye')}<b>اضغط وشف هويتك</b><small>لا يشوفك أحد</small></span><span class="fc ft" aria-hidden="true"><i>${ic(r?'r'+r:'bag')}</i><strong>${c?'شرطي متخفي':g?'حرامي طمّاع':'حرامي'}</strong><em>${c?`خرّب الأقفال ولا تنكشف.${m.length?` معك: ${esc(m.join('، '))}`:''}`:g?`خل قفل ${esc(g[0])} يخرب مرة واهربوا، وتاخذ ${num(g[1])} ألف زيادة.`:'افتح الأقفال، واكشف الشرطي.'}</em>${n?`<b>${esc(n)}: ${esc(pw)}</b>`:''}<small>${esc(d)}</small></span></button>`,
-  tells:(k,l)=>l.length?`<div class="tells">${l.map(([n,h,dn,s,o,i])=>`<div class="${dn?'dn':''}"><h3>${face(n)}<span><small>قل لـ</small>${esc(n)}</span>${dn?ic('ok'):''}</h3>${dn?'<p>خلص قفله.</p>':hint(k,h)+(s===2?`<p class="say6 sent6">${ic('ok')}وصله كلامك</p>`:s?`<p class="say6"><button data-a="sy" data-v="${J([o,i,1])}">${s===3?'قلتها، كمّل':'قل الصح'}</button>${s===1?`<button data-a="sy" data-v="${J([o,i,0])}">اكذب عليه</button>`:''}</p>`:'')}</div>`).join('')}</div>`:'',
+  tells:(k,l)=>l.length?`<div class="tells">${l.map(([n,h,dn,s,o,i])=>`<div class="${dn?'dn':''}"><h3>${face(n)}<span><small>قل لـ</small>${esc(n)}</span>${dn?ic('ok'):''}</h3>${dn?'<p>خلص قفله.</p>':hint(k,h)+(s===2?`<p class="say6 sent6">${ic('ok')}وصله كلامك</p>`:s?`<p class="say6"><button data-a="sy" data-v="${J([o,i,1])}">قل الصح</button><button data-a="sy" data-v="${J([o,i,0])}">اكذب عليه</button></p>`:'')}</div>`).join('')}</div>`:'',
   asks6:(l,k)=>`<div class="asks6"><div>${l.map(([n,h,off])=>`<div class="${h?'got':''}"><h4>${face(n)}<span><small>${off?'طلع، وذي ورقته':h?'قال لك':'اسأل'}</small>${esc(n)}</span></h4>${h?hint(k,h):''}</div>`).join('')}</div></div>`,
-  teach:(t,at)=>`<div class="teach" data-at="${esc(at)}"><p>${esc(t)}</p></div>`,
   mine6:(st,h,t)=>`<div class="mine6 ${st===1?'ok':'no'}">${ic(st===1?'ok':'no')}<p><b>${esc(h)}</b>${t?`<span>${esc(t)}</span>`:''}</p></div>`,
   fog6:()=>`<div class="fog6"><b>دخان! الشرطي رماه عليك</b></div>`,
   lock:(k,q,t,lv)=>`<div class="lk6 lk-${k}" data-kind="${k}" data-n="${+q||0}">${LK[k](q)}</div>`,
@@ -93,14 +92,8 @@ function VIEW6({app,esc,face,ic,act,beep,end,paint}){
   greed:(n,t,st,x)=>`<div class="cops6 greed6"><small>الطمّاع كان</small><p>${face(n)}<b>${esc(n)}</b><small>${st===2?`خرّب قفل ${esc(t)}: +${num(x)}`:st?`قفل ${esc(t)} خرب، بس ما هربتوا`:`قفل ${esc(t)} ما خرب`}</small></p></div>`,
   frame:(d,t)=>`<figure class="frame6">${cv(d)}<figcaption>${esc(t)}</figcaption></figure>`,
   gal:(l,can,me,own)=>`<div class="gal6 n${l.length}">${l.map(([d,t,r,v],i)=>`<button ${can&&i!==own?`data-a="gal" data-v="${i}"`:'disabled'} aria-pressed="${me===i}" class="${r?'real':''} ${t?'':'q'}" aria-label="لوحة ${num(i+1)}">${cv(d)}<b>${t?esc(t):num(i+1)}</b>${v.length?`<span>${v.slice(0,6).map(n=>face(n)).join('')}${v.length>6?`<i>+${num(v.length-6)}</i>`:''}</span>`:''}</button>`).join('')}</div>`};
- // سهم التعليم: يوقف فوق الزر اللي عليه الدور، ويتحرك معه إذا نزلت الصفحة
- const arw=document.createElement('div');arw.className='arw6';arw.innerHTML='<svg viewBox="0 0 40 48"><path d="M13 2H27V24H38L20 46L2 24H13Z"/></svg>';arw.setAttribute('aria-hidden','true');
- let was=null;const aim=()=>{const t=app.querySelector('.teach'),[k,v]=(t?.dataset.at||'').split(':'),q=x=>app.querySelector(x);let e=null;if(k==='wire')e=q('.lk6.sent')?null:q(`.wires .sel[data-l6="${+v}"]`)?q('.go6'):q(`.wires [data-l6="${+v}"] .sc`);else if(k==='tab')e=q('.tabs6[data-on="1"]')?q('.say6 button'):q('[data-tab6="1"]');
-  if(!e||document.querySelector('dialog[open]')){arw.remove();return}let b=e.getBoundingClientRect();if(e!==was){was=e;if(b.bottom>innerHeight-8||b.top<50)e.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}if(!arw.isConnected)document.body.append(arw);arw.style.transform=`translate(${(b.left+b.width/2-20).toFixed(0)}px,${(b.top-42).toFixed(0)}px)`};
- setInterval(()=>{if(arw.isConnected||app.querySelector('.teach'))aim()},120);
  const mount=(el,b)=>{const t=b[0];
   if(t==='lock')init(el.firstChild);
-  else if(t==='teach')beep(660,.12,.12,'triangle');
   else if(t==='mine6')setTimeout(()=>beep(b[1]===1?784:180,.25,.2,'triangle'),500);
   else if(t==='frame')paint(el.querySelector('canvas'),cleanInk(unpack6(b[1])));
   else if(t==='gal')el.querySelectorAll('canvas').forEach((c,i)=>paint(c,cleanInk(unpack6(b[1][i][0]))));

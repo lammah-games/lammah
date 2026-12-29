@@ -140,7 +140,6 @@ function solve6(k,l,c){ // c المعلومتين، وإذا ناقصة يخمّ
  if(k==='run')return path6(c.flatMap(a=>a?a[1]:[]))||[29,0];
  const o=Array.from({length:l[2]},()=>rnd(k==='safe'?20:3));c.forEach(a=>a?.forEach(([i,x])=>o[i]=x));return o}
 function plan6(v){
- if(v.b.some(b=>b[0]==='teach'))return['tc'+v.k,1,4,()=>A.act('know')];
  const lk=block('lock'),ev=block('evid'),gl=block('gal'),fr=block('frame'),pad=block('pad');
  if(lk){const c=block('asks6')[1].map(x=>x[1]),full=c.every(Boolean);return['lk'+v.k+lk[3]+full,full?6:24,full?16:32,()=>A.act('try',solve6(lk[1],lk,block('asks6')[1].map(x=>x[1])))]}
  if(ev&&ev[3]&&ev[4]==null){const o=ev[2].filter(x=>x[3]!==me6()),t=o[0],r=x=>x[1]/(x[2]||1),sure=ev[1].length>2&&r(t)>.55&&(!o[1]||r(t)-r(o[1])>.08);return['ev'+v.k,6,16,()=>A.act('acc',sure||Math.random()<.12?t[3]:'skip')]}
