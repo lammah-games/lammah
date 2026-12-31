@@ -7,7 +7,10 @@ const stem5=w=>{w=nz5(w).replace(/^(وال|بال|لل|ال)/,'');return w.lengt
 const off15=(a,b)=>{if(Math.min(a.length,b.length)<4||Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(i+1)===b.slice(i+1)||a.slice(i+1)===b.slice(i)||a.slice(i)===b.slice(i+1)};
 const match5=(A,t)=>{const m=nz5(t);if(!m)return-1;const k=A.findIndex(a=>a.some(x=>nz5(x)===m));if(k>=0)return k;const c=A.map((a,i)=>a.some(x=>off15(nz5(x),m))?i:-1).filter(i=>i>=0);return c.length===1?c[0]:-1};
 const pts5=n=>n===1?'نقطة':n===2?'نقطتين':`${num(n)} نقاط`,rn5=k=>MAP[k][0],TURNS5=30;
-const CLAIM5=['يسوى أكثر من ٣٠٠!','محتاج فلوس، ولا ما بعته','ما أقول شي، أنتم وحظكم'];
+const CLAIM5=['يسوى أضعاف اللي دفعته!','محتاج فلوس، ولا ما بعته','ما أقول شي، أنتم وحظكم'];
+// سعر مرتب بدون كسور غريبة، وسعر «ينزل» حسب الباقي من الوقت: ينزل درجة كل نص ثانية تقريبا
+const nice5=x=>x<100?Math.max(5,Math.round(x/5)*5):Math.round(x/10)*10;
+const drop5=(top,f)=>nice5(20+(top-20)*(Math.ceil(Math.max(0,Math.min(1,f))*50)/50)**1.4);
 const KD5={n:['اكتب مثل الناس','نقطة عن كل واحد يكتب نفس جوابك.'],p:['توأمك','٤ نقاط إذا كتبتوا نفس الجواب.'],u:['بالعكس!','جاوب صح، بس لا يكتب أحد مثلك: ٣ نقاط.']};
 function FIVE(K){
  const{R,P,nm,on,list,team,give,enter,arm,finish,draw,pending,names,left,fb,fbk,feed,opt,now,pull,most}=K,S=()=>K.s;
@@ -129,39 +132,56 @@ function FIVE(K){
 
  // ———— المزاد. فلوس اللاعب هي نقاطه
  const cash=x=>`${num(x)} ريال`;
+ // ثلاث طرق: o مفتوح (يزايد بأي رقم)، e ظرف سري، d سعر ينزل. الأسعار تتغير كل مرة عن أساسها في ITEMS
+ const WAY5={o:['مزاد مفتوح','زايد بالرقم اللي تبيه، والأعلى ياخذه.'],e:['الظرف السري','كل واحد يكتب سعره بالسر. الأعلى ياخذه ويدفع اللي كتبه.'],d:['السعر ينزل','يبدأ غالي وينزل. أول واحد يصيح «لي!» ياخذه.']};
  const market={
-  start(){const s=S();if(R.rn===1)R.pd={};R.pd??={};s.ps.forEach(i=>{P(i).s+=R.pd[i]?50:500;R.pd[i]=1});
-   const it=draw('lot',ITEMS),k=pickn([2,2,3,4,4]);s.dbl=R.rn===R.rt?2:1;s.it=[it[0],it[1]];s.k=k;s.story=it[k][0];s.val=it[k][1]*s.dbl;s.hs=[it[5],it[6]];s.h={};s.ps.forEach(i=>s.h[i]=[this.hint([])]);s.ok={};s.sl=null;s.own=null;enter('see',25)},
+  start(){const s=S();if(R.rn===1){R.pd={};R.dl={};R.md=['o','e','d',...mix(['o','o','o','o','o','o','e','e','e','d','d','d']),'e']}R.pd??={};R.dl??={};s.ps.forEach(i=>{P(i).s+=R.pd[i]?200:2000;R.pd[i]=1});
+   const it=draw('lot',ITEMS),k=pickn([2,2,3,4,4]);s.m=R.md?.[(R.rn-1)%R.md.length]||'o';s.dbl=R.rn===R.rt?2:1;s.it=[it[0],it[1]];s.k=k;s.story=it[k][0];s.val=nice5(it[k][1]*(.7+Math.random()*.7)*s.dbl);s.est=Math.round(it[2][1]*(.85+Math.random()*.4)*s.dbl/50)*50;s.hs=[it[5],it[6]];s.h={};s.ps.forEach(i=>s.h[i]=[this.hint([])]);s.ok={};s.sl=null;s.own=null;enter('see',25)},
   hint(not){const s=S(),x=Math.random(),r=x<.28||(s.k===3&&x<.6)?0:s.k===2?1:s.k===4?-1:pickn([1,-1]),f=l=>pickn(l.filter(t=>!not.includes(t)));return f(r>0?s.hs[0]:r<0?s.hs[1]:DUM)},
   lot(c){const s=S();return['lot',s.it[1],s.it[0],c||'']},
   tip(p){const s=S();return s.h[p]?[['tip','معلومات لك أنت بس',s.h[p]]]:[]},
+  est(){return['p',`الدلّال: كنز؟ يوصل ${cash(S().est)}. خردة؟ ما يسوى شي.`]},
   seats(){const s=S();return['seats',s.ps.filter(P).map(i=>[nm(i),cash(P(i).s),i===s.hi,!!s.wd?.[i]&&i!==s.hi,s.say?.[i]||'',i===s.sl])]},
   head(){const s=S();return s.dbl>1?'آخر غرض، قيمته دبل!':`الغرض ${num(R.rn)} من ${num(R.rt)}`},
-  auc(sl){const s=S();s.sl=sl;s.pr=0;s.hi=null;s.wd={};s.say={};enter('bid',10)},
-  base(){const s=S();return s.pr||(s.sl?20:10)},
-  can(i,x){const s=S();return i!==s.hi&&i!==s.sl&&!s.wd[i]&&P(i)?.s>=this.base()+x},
-  view(p,inn){const s=S(),my=p&&P(p);
-   if(s.p==='see')return[['row',this.head()],this.lot(),...(inn?[...this.tip(p),['p',`معك ${cash(my.s)}`],...(s.h[p]?.length<2&&!(p in s.ok)?[['btn','inf','اشتر معلومة ثانية بـ٢٠ ريال','alt']]:[]),p in s.ok?left(pending(s.ps,s.ok)):['btn','ok','جاهز للمزاد']]:[['p','كل واحد عنده معلومة سرية عنه.'],left(pending(s.ps,s.ok)),this.seats()])];
-   if(s.p==='bid'){const me=s.hi===p&&p,sel=s.sl===p&&p,tog=(a,t)=>[a,t];return[['h',s.it[0]],this.lot('s'),...(s.sl?[['p',sel?`أنت البايع. قلت لهم: «${s.cl}»`:`${nm(s.sl)} شاف قيمته ورجّعه للبيع، ويقول: «${s.cl}»`]]:[]),['price',s.pr||this.base()+10,s.hi?me?'السعر عليك':nm(s.hi):'يبدأ من',me?1:0],['call',s.hi?1:0],
-     ...(inn&&!sel?s.wd[p]?[['p','انسحبت من هالغرض.']]:[['bids',[10,25,50].map(x=>[x,this.can(p,x)?1:0])],['talk',[['bad','«هذا خردة!»',s.say[p]?0:1],['good','«يسوى أكثر!»',s.say[p]?0:1],['wd','انسحب',me?0:1]]],['p',`معك ${cash(my.s)}`],...this.tip(p)]:[]),this.seats()]}
-   if(s.p==='own')return p===s.own?[['row',`صار لك بـ${cash(s.paid)}`],this.lot('s'),['val',s.val,s.val>=s.paid?1:0,s.story],['p','تاخذ قيمته، أو تبيعه عليهم وهم ما يدرون وش فيه؟ وش تقول لهم؟'],['btn','take',`آخذ قيمته: ${cash(s.val)}`],['stack','sell',CLAIM5.map((t,i)=>[i,`أبيعه: «${t}»`])]]:[['row',`أخذه ${nm(s.own)}`],this.lot(),['h',`بـ${cash(s.paid)}`],['p','يشوف قيمته الحقيقية بالسر… ياخذها ولا يبيعه عليكم؟'],this.seats()]},
-  act(p,a,v){const s=S();
-   if(s.p==='see'){if(a==='ok'){s.ok[p]=1;this.check()}else if(a==='inf'&&!(p in s.ok)&&s.h[p]?.length===1&&P(p).s>=20){P(p).s-=20;s.h[p].push(this.hint(s.h[p]))}return}
-   if(s.p==='bid'){if(a==='bid'&&[10,25,50].includes(v)&&this.can(p,v)){s.pr=this.base()+v;s.hi=p;s.end=now()+opt('t')*1000*(K.io.slow||1);this.check()}
+  auc(sl){const s=S();s.sl=sl;s.pr=0;s.hi=null;s.wd={};s.say={};
+   if(!sl&&s.m==='e'){s.en={};s.eo=[];return enter('env',opt('t')*2+14)}
+   if(!sl&&s.m==='d'){s.top=nice5(s.est*(1+Math.random()*.25));enter('drop',26);s.T=s.end-now();return}
+   enter('bid',opt('t')+8)},
+  lo(){const s=S();return s.pr?s.pr+(s.pr<500?10:s.pr<2000?50:100):50}, // أقل زيادة
+  can(i){const s=S();return i!==s.hi&&i!==s.sl&&!s.wd[i]&&P(i)?.s>=this.lo()},
+  view(p,inn){const s=S(),my=p&&P(p),w=WAY5[s.m];
+   if(s.p==='see')return[['row',this.head()],this.lot('m'),['way',s.m,...w],this.est(),...(inn?[...this.tip(p),...(s.h[p]?.length<2&&!(p in s.ok)&&my.s>=100?[['btn','inf',`معلومة ثانية بـ١٠٠ (معك ${num(my.s)})`,'alt']]:[]),p in s.ok?left(pending(s.ps,s.ok)):['btn','ok','جاهز للمزاد']]:[['p','كل واحد عنده معلومة سرية عنه.'],left(pending(s.ps,s.ok)),this.seats()])];
+   if(s.p==='bid'){const me=s.hi===p&&p,sel=s.sl===p&&p;return[['h',s.it[0]],this.lot('s'),...(s.sl?[['p',sel?`أنت البايع. قلت لهم: «${s.cl}»`:`${nm(s.sl)} شاف قيمته ورجّعه للبيع، ويقول: «${s.cl}»`]]:[]),['price',s.pr||this.lo(),s.hi?me?'السعر عليك':nm(s.hi):'يبدأ من',me?1:0],['call',s.hi?1:0],
+     ...(inn&&!sel?s.wd[p]?[['p','انسحبت من هالغرض.']]:[['soom','bid',this.lo(),my.s,me?1:0],['talk',[['bad','«هذا خردة!»',s.say[p]?0:1],['good','«يسوى أكثر!»',s.say[p]?0:1],['wd','انسحب',me?0:1]]],...this.tip(p)]:[]),this.seats()]}
+   if(s.p==='env')return[['row',w[0]],this.lot(p in s.en?'':'s'),...(inn&&!(p in s.en)?[...(my.s>=10?[['soom','env',10,my.s,0]]:[]),['btn','no','ما أبيه','alt'],...this.tip(p),this.est()]:[...(p in s.en?[['p',s.en[p]?`ظرفك فيه ${cash(s.en[p])}`:'ما تبيه.']]:[]),left(pending(s.ps,s.en))])];
+   if(s.p==='open')return[['row','نفتح الظروف!'],this.lot('s'),['big',s.hi?`${nm(s.hi)} بـ${cash(s.pr)}`:'محد يبيه!'],['score',s.eo.filter(i=>P(i)).map(i=>[nm(i),s.en[i],0])]];
+   if(s.p==='drop')return[['row',w[0]],this.lot('s'),['drop',s.top,s.T,inn?my.s:-1],...(inn?[['p',`معك ${cash(my.s)}`],...this.tip(p)]:[]),this.est(),...(inn?[]:[this.seats()])];
+   if(s.p==='own')return p===s.own?[['row',`صار لك بـ${cash(s.paid)}`],this.lot('s'),['val',s.val,s.val>=s.paid?1:0,s.story],['btn','take',`آخذ قيمته: ${cash(s.val)}`],['p','أو بعه عليهم وهم ما يدرون وش فيه:'],['stack','sell',CLAIM5.map((t,i)=>[i,`أبيعه: «${t}»`])],['say','أو اكتب كلامك وبعه']]:[['row',`أخذه ${nm(s.own)}`],this.lot(),['h',`بـ${cash(s.paid)}`],['p','يشوف قيمته الحقيقية بالسر… ياخذها ولا يبيعه عليكم؟'],this.seats()]},
+  act(p,a,v){const s=S(),whole=Number.isInteger(v)?v:0;
+   if(s.p==='see'){if(a==='ok'){s.ok[p]=1;this.check()}else if(a==='inf'&&!(p in s.ok)&&s.h[p]?.length===1&&P(p).s>=100){P(p).s-=100;s.h[p].push(this.hint(s.h[p]))}return}
+   if(s.p==='bid'){if(a==='bid'&&whole>=this.lo()&&whole<=P(p).s&&this.can(p)){s.pr=whole;s.hi=p;s.end=now()+opt('t')*1000*(K.io.slow||1);this.check()}
     else if((a==='bad'||a==='good')&&p!==s.sl&&!s.wd[p]&&!s.say[p])s.say[p]=a==='bad'?'هذا خردة!':'يسوى أكثر!';
     else if(a==='wd'&&p!==s.hi&&p!==s.sl){s.wd[p]=1;this.check()}return}
-   if(s.p==='own'&&p===s.own){if(a==='take')this.fin(s.own);else if(a==='sell'&&CLAIM5[v]){s.cl=CLAIM5[v];this.auc(s.own)}}},
+   if(s.p==='env'){if(p in s.en)return;if(a==='no')s.en[p]=0;else if(a==='env'&&whole>=10&&whole<=P(p).s)s.en[p]=whole;else return;s.eo.push(p);this.check();return}
+   if(s.p==='drop'){const x=drop5(s.top,(s.end-now())/s.T);if(a==='mine'&&P(p).s>=x){s.hi=p;s.pr=x;this.won()}return}
+   if(s.p==='own'&&p===s.own){const t=a==='sell'?CLAIM5[v]:a==='say'?String(v??'').trim().slice(0,60):'';if(a==='take')this.fin(s.own);else if(t){s.cl=t;this.auc(s.own)}}},
   check(){const s=S();
    if(s.p==='see'){if(!pending(s.ps,s.ok).length)this.time()}
+   else if(s.p==='env'){if(!pending(s.ps,s.en).length)this.time()}
+   else if(s.p==='open'){if(s.hi&&!s.ps.includes(s.hi)){s.hi=s.eo.find(i=>s.ps.includes(i)&&s.en[i])||null;s.pr=s.en[s.hi]||0}}
    else if(s.p==='own'){if(!s.ps.includes(s.own))finish(['h','صاحب الغرض طلع'],['p','نروح للغرض اللي بعده.'])}
-   else if(s.p==='bid'){if(s.hi&&!s.ps.includes(s.hi))return this.auc(s.sl);if(!s.ps.some(i=>on(i)&&this.can(i,10)))s.end=Math.min(s.end,now()+1800);arm()}},
+   else if(s.p==='bid'){if(s.hi&&!s.ps.includes(s.hi))return this.auc(s.sl);if(!s.ps.some(i=>on(i)&&this.can(i)))s.end=Math.min(s.end,now()+1800);arm()}},
+  won(){const s=S();give(s.hi,-s.pr);if(s.sl){give(s.sl,s.pr);s.gain=s.pr-s.paid;s.paid=s.pr;return this.fin(s.hi)}s.own=s.hi;s.paid=s.pr;enter('own',35)},
   time(){const s=S();
    if(s.p==='see')return this.auc(null);
    if(s.p==='own')return this.fin(s.own);
-   if(s.p!=='bid')return;
-   if(!s.hi)return s.sl?this.fin(s.sl,1):finish(this.lot(),['big','محد يبيه!'],['p',`${s.story}. قيمته كانت ${cash(s.val)}.`]);
-   give(s.hi,-s.pr);if(s.sl){give(s.sl,s.pr);s.gain=s.pr-s.paid;s.paid=s.pr;return this.fin(s.hi)}s.own=s.hi;s.paid=s.pr;enter('own',25)},
-  fin(o,back){const s=S();give(o,s.val);const d=s.val-s.paid,g=x=>`${x>=0?'ربح':'خسارة'} ${cash(Math.abs(x))}`;finish(this.lot('s'),['val',s.val,d>=0?1:0,s.story],['p',`${nm(o)}: ${g(d)}${back?'، ومحد اشتراه منه':''}`],...(s.gain!=null?[['p',`${nm(s.sl)} من البيعة: ${g(s.gain)}`]]:[]))}};
+   if(s.p==='env'){s.eo=s.eo.filter(i=>s.ps.includes(i)).map((i,k)=>[i,k]).sort((a,b)=>s.en[b[0]]-s.en[a[0]]||a[1]-b[1]).map(x=>x[0]);const w=s.eo[0];if(w&&s.en[w]){s.hi=w;s.pr=s.en[w]}return enter('open',7)}
+   if(!['bid','open','drop'].includes(s.p))return;
+   if(!s.hi)return s.sl?this.fin(s.sl,1):finish(this.lot(),['big','محد يبيه!'],['p',`${s.story}. قيمته كانت ${cash(s.val)}.`],...this.best());
+   this.won()},
+  best(){if(R.rn<R.rt||!R.dl)return[];const f=(x,t)=>x?[['p',`${t}: ${x[0]} دفع ${cash(x[2])} في «${x[1]}» وطلع يسوى ${cash(x[3])}.`]]:[];return[...f(R.dl.b,'صفقة الليلة'),...f(R.dl.w,'أكبر مقلب')]},
+  fin(o,back){const s=S();give(o,s.val);const d=s.val-s.paid,g=x=>`${x>=0?'ربح':'خسارة'} ${cash(Math.abs(x))}`,r=[nm(o),s.it[0],s.paid,s.val,d];R.dl??={};if(d>0&&d>(R.dl.b?.[4]??0))R.dl.b=r;if(d<0&&d<(R.dl.w?.[4]??0))R.dl.w=r;
+   finish(this.lot('s'),['val',s.val,d>=0?1:0,s.story],['p',`${nm(o)}: ${g(d)}${back?'، ومحد اشتراه منه':''}`],...(s.gain!=null?[['p',`${nm(s.sl)} من البيعة: ${g(s.gain)}`]]:[]),...this.best())}};
 
  // ———— زي الناس. اللعبة هي اللي تطابق الأجوبة، ومحد يحكم على جواب نفسه
  const same={

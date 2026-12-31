@@ -156,9 +156,13 @@ function plan5(v){const q=block('q')?.[1],B5=t=>block(t);
  if(B5('say')?.[2]==='num'&&!block('peek')){const n=NUMQ.find(x=>x[0]===q)?.[1]||50;return['nm'+q,5,11,()=>A.act('say',String(Math.max(1,Math.round(n*(.6+Math.random()*.8)))))]}
  const lot=B5('lot'),sc=B5('scene');
  if(lot&&v.b.some(b=>b[0]==='btn'&&b[1]==='ok'))return['mk'+v.k,3,7,()=>A.act('ok')];
- if(B5('bids')){const it=ITEMS.find(i=>i[1]===lot[1]),h=B5('tip')?.[2]||[],w=h.map(t=>it[5].includes(t)?340:it[6].includes(t)?70:170),e=w.reduce((a,b)=>a+b,0)/(w.length||1)*(.7+((no*37+v.k*13)%10)/16),p=+B5('price')[1],can=B5('bids')[1].filter(b=>b[1]&&p+b[0]<=e).map(b=>b[0]);
-  if(!can.length)return B5('talk')[1][0][2]&&h.length?['tk'+v.k,2,6,()=>A.act(Math.random()<.5?'bad':'good')]:null;return['bd'+v.k+'_'+p,1.6,4.8,()=>A.act('bid',Math.random()<.65?can[0]:pick(can))]}
- if(B5('stack')){const val=B5('val')[1];return['ow'+v.k,4,8,()=>val>150||Math.random()<.2?A.act('take'):A.act('sell',rnd(3))]}
+ // المزاد: يقدّر القيمة من معلوماته ومن كلام الدلّال، وكل واحد له جرأته
+ if(lot&&(B5('soom')||B5('drop'))){const it=ITEMS.find(i=>i[1]===lot[1]),h=B5('tip')?.[2]||[],est=it[2][1],w=h.map(t=>it[5].includes(t)?est*.85:it[6].includes(t)?est*.07:est*.3),e=w.reduce((a,b)=>a+b,0)/(w.length||1)*(.5+((no*37+v.k*13)%10)/14),so=B5('soom'),r10=x=>Math.round(x/10)*10;
+  if(B5('drop')){const d=B5('drop');return d[3]>=0&&drop5(d[1],(v.end-Date.now())/d[2])<=Math.min(e,d[3])?['dr'+v.k,.1,.9,()=>A.act('mine')]:null}
+  if(so[1]==='env')return['en'+v.k,5,14,()=>{const x=Math.min(so[3],r10(e*(.45+Math.random()*.5)));x>=30?A.act('env',x):A.act('no')}];
+  const top=Math.min(e,so[3]);if(so[4]||so[2]>top)return B5('talk')?.[1][0][2]&&h.length?['tk'+v.k,2,6,()=>A.act(Math.random()<.5?'bad':'good')]:null;
+  return['bd'+v.k+'_'+so[2],1.8,5.5,()=>A.act('bid',Math.max(so[2],Math.min(so[3],r10(so[2]+(top-so[2])*Math.random()*(Math.random()<.25?.7:.25)))))]}
+ if(B5('stack')){const val=B5('val')[1];return['ow'+v.k,4,8,()=>val>400||Math.random()<.2?A.act('take'):A.act('sell',rnd(3))]}
  const sm=q&&L.same.find(x=>x.q===q);if(sm&&B5('say'))return['sm'+q,5,14,()=>{const l=sm.r.map(x=>x.split('~')[0]);A.act('say',Math.random()<.75?l[rnd(Math.min(3,l.length))]:pick(l))}];
  if(sc&&!sc[3]){ph=sc;return null}
  if(sc?.[3]===1){const C=WIT.list[sc[1]],a=ph?.[2],z=sc[2],k=a&&(Object.keys(C.ch).find(k=>JSON.stringify(a[k])!==JSON.stringify(z[k]))||'p'+a.P.findIndex((x,i)=>JSON.stringify(x)!==JSON.stringify(z.P[i])));return['sc'+v.k,5,13,()=>A.act('ch',a&&Math.random()<.55?k:pick(Object.keys(C.ch)))]}
@@ -171,7 +175,7 @@ function plan(){ // [مفتاح، تأخير من، إلى، فعل، يتكرر
  if(v.outs&&v.t)return['out',1.2,2.6,()=>A.act('!out')]; // نورة طلعت من اللعبة، فالكمبيوتر يلحقها عشان ترجعون للألعاب
  if(v.lob)return v.lob.mine&&v.ps.length>1?['ch'+v.k,3,5,()=>A.act('!pick',pick(G).id)]:null;
  const q=(block('row')||block('h')||[])[1],btn=block('btn'),pk=block('pick'),pad=block('pad'),say=block('say');
- const p6=plan6(v);if(p6)return p6;const p5=plan5(v);if(p5)return p5;if(block('bids'))return null;
+ const p6=plan6(v);if(p6)return p6;const p5=plan5(v);if(p5)return p5;if(block('soom')||block('drop'))return null;
  if(pad){const d=PIC[q];return d&&pen<d.length?['pad',.6,1.3,()=>A.stroke(d[pen++]),1]:null}
  if(block('one')){const[,k,pic]=block('one'),w=block('peek')[1];return['on'+k,1.2,3,()=>{const s=line1(w,pic);A.stroke(s);A.act('sub',[s])}]}
  if(block('five')){const l=block('let')[1],f=document.querySelector('[data-five]'),e=f&&[...f.querySelectorAll('input')].find(x=>!x.value);return e?['fv'+l+v.k,7,17,()=>{const f=document.querySelector('[data-five]'),i=[...f.querySelectorAll('input')],n=i.findIndex(x=>!x.value);if(n>=0)i[n].value=pick(DIC[l][n])},1]:f?['fs'+l+v.k,1,3,()=>f.requestSubmit()]:null}
