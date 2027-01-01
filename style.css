@@ -354,3 +354,6 @@ textarea{width:100%;min-height:120px;border:2px solid var(--line);border-radius:
 .screen .way5{font-size:22px}.screen .way5 b{font-size:30px}.screen .drop5 .price5 b{font-size:80px}
 .kb .soom5 [type=range],.kb .soom5 p,.kb .stage:has(.soom5) :is(.lot,.talk5,.seats5,.tip5){display:none}
 @media(max-height:620px){.amt5 button,.amt5 .field{min-height:50px;height:50px}.soom5 [type=range]{height:38px}.drop5 .btn{min-height:72px}}
+
+/* فيديو الشرح */
+.film{display:grid;justify-items:center;gap:8px;margin-block:6px}.film video{display:block;width:auto;height:min(44vh,400px);max-width:100%;aspect-ratio:720/1040;border-radius:16px;background:var(--b)}.film small{font-size:12px;text-align:center;opacity:.85}.ginfo>:is(.pic,svg){display:none}.ginfo .film video{height:min(54vh,470px)}.screen .film video{height:46vh}

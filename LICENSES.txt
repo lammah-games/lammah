@@ -123,3 +123,5 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @svg-maps/saudi-arabia، مبنية على خريطة من MapSVG. الرخصة: Creative Commons Attribution 4.0 (CC BY 4.0)
 https://creativecommons.org/licenses/by/4.0/
 التعديلات: الألوان والأسماء ونقاط المناطق من عندنا.
+
+أصوات فيديوهات الشرح مولّدة بنموذج Supertonic (Copyright (c) 2025 Supertone Inc., MIT License).

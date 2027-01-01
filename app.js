@@ -1,6 +1,12 @@
 'use strict';
 {
 const app=document.getElementById('app'),$=q=>document.querySelector(q);
+// فيديو الشرح بدل القواعد المكتوبة. إذا ما اشتغل الفيديو نحمّله كامل (بعض الاستضافات ما تقطّعه للآيفون)، وإذا ما نفع ترجع القواعد مكتوبة. وملاحظات المصدر لازم تبقى ظاهرة
+const FNOTE={war:'الألوان والحدود للعبة بس، ومالها علاقة بالواقع. رسم الخريطة: MapSVG (رخصة CC BY 4.0).',feud:'ترتيب الإجابات من توقعنا، مو من استبيان.'};
+const rulesOf=id=>`<ol>${(RULE[id]||G.find(g=>g.id===id)?.r||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ol>`,film=id=>`<div class="film"><video src="vid/${id}.mp4" poster="vid/${id}.jpg" data-film="${id}" width="720" height="1040" controls playsinline preload="none" aria-label="فيديو يشرح اللعبة"></video>${FNOTE[id]?`<small>${FNOTE[id]}</small>`:''}</div>`;
+document.addEventListener('error',e=>{const v=e.target,id=v.dataset?.film;if(!id)return;const text=()=>{if(v.isConnected)v.parentNode.outerHTML=rulesOf(id)};if(v.blob)return text();v.blob=1;fetch(`vid/${id}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{v.src=URL.createObjectURL(b);v.load();v.play().catch(()=>{})}).catch(text)},true);
+document.addEventListener('play',e=>document.querySelectorAll('video').forEach(v=>v!==e.target&&v.pause()),true);
+document.addEventListener('toggle',e=>{if(!e.target.open)e.target.querySelectorAll?.('video').forEach(v=>v.pause())},true);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const mem={},store=(k,v)=>{if(DEMO){if(v===undefined)return mem[k]??null;mem[k]=v;return}try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
 const uid=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -56,7 +62,7 @@ const B={
  lies:l=>`<ul class="lies">${l.map(([t,by,w,ok])=>`<li class="${ok?'ok':''}"><b>${esc(t)}</b><span>${face(by)}${ok?ic('ok'):''}${esc(by)}</span>${w?`<small>${ok?'اختاروها':'صدّقوها'}: ${esc(w)}</small>`:''}</li>`).join('')}</ul>`,
  xs:(n,m=3)=>`<div class="xs" role="img" aria-label="${num(n)} أخطاء من ${num(m)}">${Array.from({length:m},(_,i)=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><path d="M5 5l14 14M19 5L5 19"/></svg>`).join('')}</div>`,
  sides:l=>`<div class="sides">${l.slice().sort((x,y)=>x[0]-y[0]).map(([t,n,ps,act,pts])=>`<div class="t${t} ${act?'act':''}"><p><b>${esc(n)}</b><b>${num(pts)}</b></p><p>${ps.map(([x,c])=>`<span class="${c?'cur':''}">${face(x)}${esc(x)}</span>`).join('')}</p></div>`).join('')}</div>`,
- how:(l,open)=>`<details class="how" ${open?'open':''}><summary>${ic('help')}كيف نلعبها؟</summary><ol>${l.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></details>`,
+ how:(id,open)=>`<details class="how" ${open?'open':''}><summary>${ic('help')}كيف نلعبها؟</summary>${film(id)}</details>`,
  teams:(l,me,by,play)=>`<div class="teams">${l.map(([t,ps],i)=>`<button class="t${i}" data-a="!team" data-v="${i}" aria-pressed="${i===me}"><b>${esc(t)}</b><span class="mem">${ps.map(x=>`<i>${face(x)}${esc(x)}</i>`).join('')||'فاضي'}</span></button>`).join('')}</div>${play?`<p class="hintp">اضغط الفريق اللي تبيه.${by?` <button class="link" data-a="!mix">${ic('mix')}وزّعنا عشوائي</button>`:''}</p>`:''}`,
  sets:(l,by)=>`<div class="sets">${l.filter(o=>o[2].length>1).map(([k,t,o,c])=>`<div role="group" aria-label="${esc(t)}"><p>${esc(t)}</p><div class="opts">${by?o.map(([v,n,off])=>`<button data-a="!set" data-v="${esc(JSON.stringify([k,v]))}" aria-pressed="${v===c}" ${off?'disabled':''}>${esc(n)}</button>`).join(''):`<b>${esc(o.find(z=>z[0]===c)?.[1]??'')}</b>`}</div></div>`).join('')}</div>`,
  rules:l=>`<ol class="rules">${l.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`,
@@ -249,7 +255,7 @@ const DO={
  open(){if(DEMO&&DEMO[2])return join(DEMO[2],uid(),DEMO[1],false);const nm=$('#nm').value.trim();if(!nm){toast('اكتب اسمك أول.');$('#nm').focus();return}store('lammah-name',nm);audio();run(null,uid())},tv(){enter(true)},
  menu(){menuSide.open()},sw(){parent.postMessage({demo:'sw'},'*')},out(){act('!out')},rand(){random(null)},stop(){home()},
  tab(k){tab=k;store('lammah-tab',k);if(role)V?.lob&&lobbyView(V);else home.draw();$(`.tabs [data-v=${k}]`)?.focus({preventScroll:true});$('#lst')?.scrollIntoView()},
- game(id){const g=G.find(x=>x.id===id),d=document.createElement('dialog');d.className='ginfo';d.setAttribute('aria-label',g.h);d.innerHTML=`${art(id)}<div><h2>${g.h}</h2><ol>${(RULE[id]||g.r).map(r=>`<li>${esc(r)}</li>`).join('')}</ol><button class="btn" data-g="open">افتح غرفة جديدة</button>${g.far?`<button class="btn alt" data-g="rand">${ic(plus()?'world':'lock')}العب مع ناس عشوائي</button>`:''}<button class="btn alt" data-g="x">رجوع</button></div>`;
+ game(id){const g=G.find(x=>x.id===id),d=document.createElement('dialog');d.className='ginfo';d.setAttribute('aria-label',g.h);d.innerHTML=`${art(id)}<div><h2>${g.h}</h2>${film(id)}<button class="btn" data-g="open">افتح غرفة جديدة</button>${g.far?`<button class="btn alt" data-g="rand">${ic(plus()?'world':'lock')}العب مع ناس عشوائي</button>`:''}<button class="btn alt" data-g="x">رجوع</button></div>`;
   d.onclick=e=>{const k=e.target===d?'x':e.target.closest('[data-g]')?.dataset.g;if(!k)return;d.close();if(k==='open'){if(!$('#nm').value.trim())scrollTo(0,0);DO.open()}else if(k==='rand')random(id)};d.onclose=()=>d.remove();document.body.append(d);d.showModal();d.scrollTop=0},
  leave(){ask('تطلع من الغرفة؟','<p>البقية يكملون بدونك.</p>','اطلع',()=>{if(E)return handOver();mine?.send({e:'bye'});setTimeout(()=>{history.replaceState(null,'',location.pathname+location.search);home()},250)})},
  async share(){const t={title:'لمّة',text:`ادخلوا غرفتنا في لمّة، الكود ${code}`,url:url()};try{if(navigator.share)await navigator.share(t);else{await navigator.clipboard.writeText(t.url);toast('انتسخ الرابط.')}}catch{}},

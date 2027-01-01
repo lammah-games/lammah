@@ -6,7 +6,7 @@ function SIDE(x){
  const nav=(k,t,i,sub)=>row(k,t,ic(i),sub).replace('</button>',ic('fwd','go')+'</button>');
  const head=(t,back)=>`<header>${back?`<button type="button" data-m="main" aria-label="رجوع">${ic('fwd')}</button>`:logo()}<h2>${t}</h2><button type="button" data-m="x" aria-label="سكّر القائمة">${ic('kick')}</button></header>`;
  const sw=(k,t,i,on,sub)=>`<button type="button" class="mi" role="switch" aria-checked="${on}" data-m="${k}">${ic(i)}<span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span><i class="sw"></i></button>`;
- const list=far=>G.filter(g=>!!g.far===far).map(g=>`<details class="gl"><summary>${art(g.id)}<span><b>${g.h}</b><small>${g.t}</small></span></summary><ol>${(RULE[g.id]||g.r).map(r=>`<li>${esc(r)}</li>`).join('')}</ol>${far&&!x.st().role?`<button type="button" class="btn" data-m="rand" data-x="${g.id}">${ic(x.plus()?'world':'lock')}العب مع ناس عشوائي</button>`:''}</details>`).join('');
+ const list=far=>G.filter(g=>!!g.far===far).map(g=>`<details class="gl"><summary>${art(g.id)}<span><b>${g.h}</b><small>${g.t}</small></span></summary>${film(g.id)}${far&&!x.st().role?`<button type="button" class="btn" data-m="rand" data-x="${g.id}">${ic(x.plus()?'world':'lock')}العب مع ناس عشوائي</button>`:''}</details>`).join('');
  const PG={
  main(){const s=x.st(),v=s.V||{},room=!!s.role&&!!s.V,play=s.role==='play',o=(v.ps||[]).filter(p=>p.id!==v.me&&p.on),pub=!!v.pub;
   return head('<span class="brand">لمّة</span>')+row('me',esc(store('lammah-name')||'حسابك'),avatar(x.face()),'الحساب','who')

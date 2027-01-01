@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><meta charset="utf-8"><base href="http://localhost:8126/"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"><style>
+html,body{margin:0;padding:0;overflow:hidden}#v{position:relative;width:720px;height:1040px;overflow:hidden;background:var(--b);color:var(--f)}
+#win{position:absolute;left:36px;top:36px;width:648px;height:748px;border-radius:34px;overflow:hidden;background:#fff;box-shadow:0 26px 50px #0006}
+.im{position:absolute;inset:0;background-repeat:no-repeat}
+#cap{position:absolute;inset:802px 30px 30px;display:grid;place-items:center;text-align:center;font:700 41px/1.42 Changa;text-wrap:balance}#cap span{display:inline;opacity:.45}#cap .on{opacity:1}
+#bar{position:absolute;inset-inline:36px;bottom:20px;height:7px;border-radius:9px;background:#8885;overflow:hidden}#bar i{display:block;height:100%;background:var(--a);width:0}.same-bar{}
+#ti{position:absolute;inset:0;background:var(--b);display:grid;align-content:center;justify-items:center;gap:26px}#ti img{width:430px}#ti b{font:800 92px/1.15 Changa}
+</style><body><div id="v"><div id="win"></div><div id="cap"></div><div id="bar"><i></i></div><div id="ti"></div></div><script>
+let F;const $=i=>document.getElementById(i),ez=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
+async function setup(f){F=f;$('v').className=f.c;$('bar').firstChild.style.background='currentColor';$('ti').innerHTML=`<img src="img/${f.id}.webp"><b>${f.h}</b>`;
+F.shots.forEach((s,i)=>{const d=document.createElement('div');d.className='im';d.style.backgroundImage=`url(${s.src})`;$('win').append(d);s.d=d});
+await document.fonts.load('700 40px Changa','ا');await document.fonts.load('800 40px Changa','ا');await Promise.all([...F.shots.map(s=>s.src),`img/${f.id}.webp`].map(u=>{const i=new Image;i.src=u;return i.decode()}));await document.fonts.ready}
+function draw(t){const a=ez((t-.95)/.4);$('ti').style.transform=`translateY(${-a*100}%)`;$('ti').firstChild.style.transform=`scale(${.8+.2*ez(t/.5)}) rotate(${(1-ez(t/.6))*-7}deg)`;
+F.shots.forEach((s,i)=>{const d=s.d,on=t>=s.a-.01&&t<(F.shots[i+1]?.a??1e9)+.4;d.style.display=on?'':'none';if(!on)return;const p=s.src===F.shots[i-1]?.src?1:ez((t-s.a)/.4),u=Math.min(1,(t-s.a)/(s.b-s.a)),z=1,k=648/390*z,y=Math.min(Math.max((s.y-10+20*u)*k-374,0),760*k-748);
+ d.style.backgroundSize=`${390*k}px`;d.style.backgroundPosition=`${(648-390*k)/2}px ${-y}px`;d.style.transform=i?`translateX(${-(1-p)*100}%)`:'none';d.style.boxShadow='0 0 40px #0004'});
+const l=F.lines.findLast(l=>t>=l.a-.12)||F.lines[0];if($('cap')._l!==l){$('cap')._l=l;$('cap').innerHTML='<p style="margin:0">'+l.t.split(' ').map(w=>`<span>${w}</span>`).join(' ')+'</p>'}
+const n=l.t.length;let c=0;[...$('cap').querySelectorAll('span')].forEach(s=>{s.className=t>=l.a+(l.b-l.a)*c/n-.05?'on':'';c+=s.textContent.length+1});$('cap').style.opacity=ez((t-l.a+.12)/.2);
+$('bar').firstChild.style.width=100*t/F.dur+'%'}
+</script></body></html>

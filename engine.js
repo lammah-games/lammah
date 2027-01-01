@@ -375,7 +375,7 @@ GAMES.fake={...GAMES.dakheel, // كل واحد خط واحد بالدور على
    if(pid&&!s.ps.includes(pid)&&!res)b.b.push(['p','بتدخل معهم من الجولة الجاية.'])}
   else if(R.fin){const f=R.fin,g=gameOf(f.g);b.c=g.c;b.end=R.te;b.t=[g.h,''];b.b=[['cup'],['p',f.win.length>1?'تعادلوا على الفوز':'الفايز'],['big',f.win.length?f.win.join(' و'):'محد فاز هالمرة'],['score',f.rows],...go('اللعبة اللي بعدها')]}
   else if(R.g){const g=gameOf(R.g);b.c=g.c;b.end=R.te;b.t=[g.h,''];const mineBy=pid===R.by;
-   b.b=[['h',g.h],['how',RULE[g.id]||g.r,!R.old],...(R.teams?[['teams',Array.from({length:R.tc},(_,t)=>[TEAMS[t],players().filter(x=>x.t===t).map(x=>x.n)]),p?.t??-1,mineBy,!!pid]]:[]),
+   b.b=[['h',g.h],['how',g.id,!R.old],...(R.teams?[['teams',Array.from({length:R.tc},(_,t)=>[TEAMS[t],players().filter(x=>x.t===t).map(x=>x.n)]),p?.t??-1,mineBy,!!pid]]:[]),
     ['p',plan(R.g,n)],['sets',sets(R.g).map(o=>[o[0],o[1],o[2].map(x=>[...x,o[0]==='teams'&&n<x[0]]),opt(o[0],R.g)]),mineBy],...(mineBy||!pid?[]:[['p',`الإعدادات عند ${nm(R.by)} هالمرة.`]]),...go('جاهز')]}
   else{b.end=R.te;if(pid)b.lob={ch:nm(R.ch),need:R.pub?pubNeed():0,mine:R.ch===pid,scr:R.ps.length-players().length};
    else b.b=[['p','ادخلوا من جوالاتكم'],['code',R.code],['people',b.ps],['h',n>1?`اختيار اللعبة عند ${nm(R.ch)}`:'ننتظر البقية']]}
@@ -407,7 +407,7 @@ GAMES.fake={...GAMES.dakheel, // كل واحد خط واحد بالدور على
 const TM=['teams','كيف نلعب؟',[[1,'كل واحد لحاله'],[2,'فريقين'],[3,'٣ فرق'],[4,'٤ فرق']],1];
 // الألعاب اللي يلعبها الكل بنفس الوقت: هاتريك وسقها عليهم وتوب ١٠. الباقي في rounds()
 const PL5={war:'دور',spy:'لوحات',market:'غرض',scene:'قضايا',bank:'سرقات',forge:'لوحة'};
-const FIX={bank:3,forge:12,koora:25,gass:15,top10:10,same:30,spy:5,market:16,scene:10}; // أسئلة أو قوائم اللعبة الوحدة
+const FIX={bank:3,forge:12,koora:25,gass:15,top10:10,same:15,spy:5,market:16,scene:10}; // أسئلة أو قوائم اللعبة الوحدة
 const SETS={
  draw:()=>[TM,['x','محاولات التخمين',[[3,'٣ لكل واحد'],[5,'٥']],5],['t','وقت الرسم',[[50,'٥٠ ثانية'],[80,'٨٠'],[120,'١٢٠']],80],['hint','المساعدة',[[1,'أول حرف بنص الوقت'],[0,'بدون']],1]],
  dakheel:()=>[['laps','الأسئلة قبل التصويت',[[1,'سؤال'],[2,'سؤالين'],[3,'٣'],[4,'٤']],3],['cat','الفئة',['عشوائي',...CATS].map(c=>[c,c]),'عشوائي'],['t','وقت الجواب',[[25,'٢٥ ثانية'],[45,'٤٥'],[70,'٧٠']],45]],
