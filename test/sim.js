@@ -1,6 +1,8 @@
-const fs=require('fs'),vm=require('vm'),assert=require('assert');const src=['data.js','data5.js','play5.js','play6.js','engine.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8').replace("'use strict';",'')).join('\n');
+const fs=require('fs'),vm=require('vm'),assert=require('assert');const src=['data.js','data5.js','wit.js','play5.js','play6.js','engine.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8').replace("'use strict';",'')).join('\n');
+// «المندس» موقوفة في الموقع، بس «الرسام المندس» مبني فوق قوانينها، فتبقى مختبرة هنا
+assert(src.includes("'sound','dakheel'];"),'dakheel parked');
 let now=1e12,q=[],id=0;const ctx={Date:{now:()=>now},Math,JSON,console,Object,setTimeout:(f,t)=>{q.push({f,t:now+t,id:++id});return id},clearTimeout:i=>{q=q.filter(x=>x.id!==i)}};vm.createContext(ctx);
-vm.runInContext(src+';globalThis.X2=drop5;globalThis.X={Engine,G,judge,L}',ctx);const{Engine,G,judge,L}=ctx.X;
+vm.runInContext(src.replace("'sound','dakheel'];","'sound'];")+';globalThis.X2=drop5;globalThis.W5=WIT;globalThis.X={Engine,G,judge,L}',ctx);const{Engine,G,judge,L}=ctx.X;
 const mk=(names,V={})=>{q=[];const e=Engine({code:'1',send:(i,v)=>V[i]=JSON.parse(JSON.stringify(v)),save(){},kick(){}});names.forEach(n=>e.join('tk'+n,n));e.V=V;return e};
 const fire=()=>{const t=q.sort((a,b)=>a.t-b.t).shift();if(!t)return false;now=Math.max(now,t.t);t.f();return true};
 const all=(e,a,v)=>e.R.ps.forEach(p=>e.act(p.id,e.R.k,a,v));
@@ -192,6 +194,12 @@ console.log('LIMITS OK');
  assert.equal(s.kd,'p');e.act('p1',k(),'dbl');assert(!s.dj.p1,'once');const w=s.tw.p1[0],o=['p2','p3','p4'].filter(i=>i!==w);e.act('p1',k(),'say','سسسس');e.act(w,k(),'say','سسسس');e.act(o[0],k(),'say','ككككك');e.act(o[1],k(),'say','ممممم');assert.equal(s.pts.p1,4);assert(!s.pts[o[0]]);
  let g=0;while(!e.R.fin&&g++<900)fire();assert(e.R.fin);const f=mk(['أ','ب','ج']);startG(f,'same');assert.equal(f.R.st.kd,'n');fire();fire();assert.equal(Object.keys(f.R.st.tw).length,3,'odd twins');console.log('SAME OK')}
 // ٢٣. الشاهد
+// كل مكان: كل تغيير له مكان ينضغط، ويغيّر الرسمة فعلًا، وكل سؤال له أربع خيارات مختلفة، والأفضل إن ما يتكرر مكان في اللعبة
+{const W=ctx.W5;assert(W.list.length>=20);assert.equal(new Set(W.list.map(c=>c.n)).size,W.list.length);
+ for(const C of W.list)for(let t=0;t<12;t++){const s=C.make(),d=C.draw(s);assert(!/NaN|undefined/.test(d),C.n);for(let i=0;i<5;i++)assert(d.includes(`data-k="p${i}"`),C.n+' p'+i);
+  for(const[q,...o]of[...C.qs(s),...W.pq(s.P)]){assert.equal(o.length,4,C.n+q);assert.equal(new Set(o.map(String)).size,4,C.n+' '+q+' '+o)}
+  for(const k in C.ch){assert(d.includes(`data-k="${k}"`),C.n+' '+k);const z=JSON.parse(JSON.stringify(s));assert(C.ch[k](z),C.n+k);assert.notEqual(C.draw(z),d,C.n+' '+k+' no change')}}
+ console.log('PLACES OK',W.list.length)}
 {const e=mk(['أ','ب','ج']);startG(e,'scene');const s=e.R.st,k=()=>e.R.k,sees=i=>e.view(i).b.some(b=>b[0]==='scene');assert.equal(e.R.rt,10);assert(!sees('p1'));all(e,'ok');assert(sees('p1'));fire();for(let i=0;i<3;i++){assert.equal(s.p,'q');assert(!sees('p1'),'photo gone');const r=s.Q[i].o.indexOf(s.Q[i].ok);e.act('p1',k(),'sure');e.act('p1',k(),'ans',r);e.act('p2',k(),'sure');e.act('p2',k(),'ans',(r+1)%4);assert(!JSON.stringify(e.view('p3')).includes('"ok"'));e.act('p3',k(),'ans',r);assert(s.pts.p1>=200&&s.pts.p2===-100&&s.pts.p3>=100,JSON.stringify(s.pts));fire()}
  assert.equal(s.p,'sus');assert(!JSON.stringify(e.view('p1')).includes('"z"'));e.act('p1',k(),'sus',s.tk);e.act('p2',k(),'sus',(s.tk+1)%6);fire();assert.equal(s.p,'sr');assert.equal(s.pts.p1,300);fire();assert.equal(s.p,'ch');e.act('p1',k(),'ch',s.key);e.act('p2',k(),'ch','p0');e.act('p3',k(),'ch',s.key);assert.equal(s.p,'res');
  let g=0;while(!e.R.fin&&g++<900)e.R.st?.p==='res'?all(e,'!ready'):fire();assert(e.R.fin);console.log('SCENE OK')}

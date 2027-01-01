@@ -3,6 +3,8 @@ from playwright.sync_api import sync_playwright as P
 u='http://localhost:8123/?net=local'
 with P() as p:
     b=p.chromium.launch(executable_path=os.environ.get("CHROME"));c=b.new_context(viewport={'width':390,'height':780});er=[]
+    # «المندس» موقوفة في الموقع. نشغلها هنا بس لأنها أقصر طريق يختبر الغرفة: السر، التصويت، التخطي، الطلوع، الإخراج
+    c.route('**/data.js',lambda r:r.fulfill(content_type='text/javascript',body=open(os.path.dirname(os.path.abspath(__file__))+'/../data.js',encoding='utf-8').read().replace("'sound','dakheel'];","'sound'];").replace("g.far=['fake',","g.far=['dakheel','fake',")))
     def page(n):
         g=c.new_page();g.set_default_timeout(5000);g.add_init_script("for(const m of['getItem','setItem','removeItem']){const o=Storage.prototype[m];Storage.prototype[m]=function(k,v){return o.call(this,'%s:'+k,v)}}"%n);g.on('pageerror',lambda e:er.append((n,e.stack[:300])));return g
     a=page('a');a.goto(u);a.fill('#nm','نورة');a.click('[data-do=open]');a.wait_for_selector('#lob');code=a.inner_text('.tick .code5');pg=[a]

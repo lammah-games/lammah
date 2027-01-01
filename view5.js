@@ -1,6 +1,7 @@
 'use strict';
 // رسم بلوكات الألعاب الخمس. كل نص يمر على esc. ترجع بلوكات تنضاف إلى B في app.js
 function VIEW5({app,esc,face,ic,act,beep,end}){
+ document.body.insertAdjacentHTML('beforeend',WIT.DEFS); // طبقات الضو والظل اللي تستعملها صور «الشاهد»
  const J=v=>esc(JSON.stringify(v??null)),F=l=>l?.length?`<em>${l.slice(0,5).map(n=>face(n)).join('')}${l.length>5?`<i>+${num(l.length-5)}</i>`:''}</em>`:'';
  const map=x=>{const own=k=>x.o[k]??'n',can=k=>x.can.includes(k);
   return`<svg class="map" viewBox="-6 -6 742 616" role="group" aria-label="خريطة المناطق"><g class="sh">${REGS.map(k=>`<path d="${MAP[k][1]}"/>`).join('')}</g>${REGS.map(k=>`<path d="${MAP[k][1]}" class="r o${own(k)} ${can(k)?'can':''} ${x.me===k?'sel':''} ${x.hot.includes(k)?'last':''}" ${can(k)?`data-a="v" data-v="${J(k)}"`:''}/>`).join('')}<path d="M150 494L224 466M160 572L262 566" class="ln"/>${REGS.map(k=>{const[a,b]=LB[k],m=(x.c.includes(k)?'<tspan class="cap">★</tspan> ':'')+(x.q.includes(k)?'؟ ':''),n=x.v[k]?.length;
@@ -60,7 +61,7 @@ function VIEW5({app,esc,face,ic,act,beep,end}){
   joker:(a,t,on)=>`<button class="joker5" data-a="${esc(a)}" aria-pressed="${!!on}">${esc(t)}</button>`,
   grps:l=>`<div class="grps5">${l.map(([t,by,me],i)=>`<div class="${me?'me':''}" style="--i:${l.length-1-i}"><b>${esc(t)}</b><span>${by.slice(0,8).map(n=>face(n)).join('')}</span><small>${by.length>1?num(by.length):esc(by[0])}</small></div>`).join('')||'<p>محد كتب شي!</p>'}</div>`,
   scene:(n,S,mode,hit)=>`<div class="photo5 ${mode===1?'find':''} " data-hit="${mode?'':esc(hit||'')}">${WIT.list[n].draw(S)}</div>`,
-  line:(l,a,me,ok)=>`<div class="line5">${l.map((x,i)=>`<button ${a?`data-a="sus" data-v="${i}"`:'disabled'} class="${ok>=0?i===ok?'ok':i===me?'no':'':i===me?'me':''}" aria-label="${esc(x.h)}، لبس ${esc(x.c)}"><svg viewBox="-30 -30 60 122">${WIT.man(0,0,x)}</svg><b>${num(i+1)}</b></button>`).join('')}</div>`,
+  line:(l,a,me,ok)=>`<div class="line5">${l.map((x,i)=>`<button ${a?`data-a="sus" data-v="${i}"`:'disabled'} class="${ok>=0?i===ok?'ok':i===me?'no':'':i===me?'me':''}" aria-label="${esc(x.h)}، لبس ${esc(x.c)}"><svg viewBox="-29 -153 58 159">${WIT.man(0,0,x)}</svg><b>${num(i+1)}</b></button>`).join('')}</div>`,
   logq:l=>`<ul class="logq">${l.map(([q,a,n])=>`<li><span>${esc(q)}</span><b>${esc(a)}</b><small>${n?`${num(n)} صح`:'محد'}</small></li>`).join('')}</ul>`}}
 // يحدّث البلوك مكانه بدون ما يبدّل الأزرار، عشان ما تضيع الضغطة إذا تغيّر شي بنفس اللحظة
 const MORPH5=['map','asks','chips','cards','wb','team5','price','call','soom','drop','talk','seats','joker','duel'];
